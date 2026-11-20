@@ -1,0 +1,167 @@
+filters:
+  and:
+    - file.hasTag("problem")
+formulas:
+  due: 'if(next_review, if(next_review <= today(), "due", "scheduled"), "unscheduled")'
+  stage: 'if(status == "not-started", 0, if(status == "exploring", 1, if(status == "designing", 2, if(status == "implementing", 3, if(status == "reviewed", 4, 5)))))'
+properties:
+  file.name:
+    displayName: Problem
+  formula.due:
+    displayName: Review
+  formula.stage:
+    displayName: Stage
+  last_worked:
+    displayName: Last worked
+  next_review:
+    displayName: Next review
+views:
+  - type: table
+    name: All
+    groupBy:
+      property: category
+      direction: ASC
+    order:
+      - file.name
+      - week
+      - tier
+      - patterns
+      - status
+      - confidence
+      - last_worked
+      - next_review
+    sort:
+      - property: week
+        direction: ASC
+      - property: file.name
+        direction: ASC
+    summaries:
+      confidence: Average
+      file.name: Filled
+  - type: table
+    name: By week
+    groupBy:
+      property: week
+      direction: ASC
+    order:
+      - file.name
+      - category
+      - tier
+      - patterns
+      - status
+      - confidence
+    sort:
+      - property: file.name
+        direction: ASC
+    summaries:
+      confidence: Average
+      file.name: Filled
+  - type: table
+    name: Not started
+    filters:
+      and:
+        - 'status == "not-started"'
+    order:
+      - file.name
+      - week
+      - category
+      - tier
+      - patterns
+    sort:
+      - property: week
+        direction: ASC
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: In progress
+    filters:
+      and:
+        - 'status == "exploring" || status == "designing" || status == "implementing"'
+    order:
+      - file.name
+      - week
+      - status
+      - confidence
+      - last_worked
+      - next_review
+    sort:
+      - property: formula.stage
+        direction: DESC
+      - property: last_worked
+        direction: DESC
+  - type: table
+    name: Reviewed
+    filters:
+      and:
+        - 'status == "reviewed"'
+    order:
+      - file.name
+      - category
+      - tier
+      - confidence
+      - last_worked
+      - next_review
+    sort:
+      - property: next_review
+        direction: ASC
+  - type: table
+    name: Core
+    filters:
+      and:
+        - 'tier == "core"'
+    order:
+      - file.name
+      - week
+      - category
+      - patterns
+      - status
+      - confidence
+    sort:
+      - property: week
+        direction: ASC
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: Stretch
+    filters:
+      and:
+        - 'tier == "stretch"'
+    order:
+      - file.name
+      - patterns
+      - status
+      - confidence
+      - last_worked
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: Worked this week
+    filters:
+      and:
+        - 'last_worked >= today() - "7 days"'
+    order:
+      - file.name
+      - category
+      - status
+      - confidence
+      - last_worked
+    sort:
+      - property: last_worked
+        direction: DESC
+  - type: table
+    name: Needs revision
+    filters:
+      and:
+        - or:
+            - 'status == "needs-revision"'
+            - 'next_review <= today()'
+    order:
+      - file.name
+      - category
+      - status
+      - confidence
+      - next_review
+    sort:
+      - property: next_review
+        direction: ASC

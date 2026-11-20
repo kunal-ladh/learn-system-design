@@ -1,0 +1,51 @@
+---
+title: Foundations MOC
+aliases: [Foundations, OOP, SOLID]
+type: moc
+tags: [moc]
+cssclasses: [wide]
+summary: "The nineteen foundation notes — the OOP pillars, the five SOLID principles one by one, and the modelling habits (composition, immutability, enums, equality, exceptions, generics, cohesion, Demeter) that every pattern and problem in this vault leans on."
+created: 2026-11-19
+updated: 2026-11-19
+---
+
+# Foundations MOC
+
+**Map:** [[LLD Dashboard]] · [[Design Patterns MOC]] · [[Concurrency MOC]] · Canvas: [[LLD Map.excalidraw|Vault map]]
+
+
+> [!abstract] Principles are how you justify a design decision in one sentence
+> Interviewers rarely ask "what is the Open-Closed Principle"; they ask "why an interface here?" and expect the principle as the reason. Read each note for its *Smells it fixes* and *Interview script* sections, and do the *Spot the violation* exercise before reading the fix. The `week` beside each note is when the [[8-Week LLD Plan]] reads it.
+
+## SOLID
+
+- [[SOLID Principles]] · week 1 — SOLID is five rules about where change should land — one reason to change per class (SRP), extend without editing (OCP), subtypes honour the supertype's contract (LSP), clients see only the methods they need (ISP), policy depends on abstractions not details (DIP) — and in an LLD round they are the justification you attach to every interface and every split, not a checklist to recite.
+- [[Single Responsibility Principle]] · week 1 — SRP says a class should have one reason to change — one stakeholder whose requests land there — which in practice means separating what a class computes from how it persists, formats, notifies or logs; it is the principle behind every service/repository/notifier split and the first thing an interviewer looks for in your class list.
+- [[Open-Closed Principle]] · week 1 — OCP says a module should be open for extension and closed for modification — you add a variant by adding a class, not by editing a switch — and it is achieved by naming the axis of change, putting an interface on it and letting polymorphism pick the variant; it is the principle that turns a growing if-else into Strategy, State or Chain of Responsibility.
+- [[Liskov Substitution Principle]] · week 2 — LSP says any code written against a supertype must keep working, unchanged, when handed any subtype — so a subtype may not strengthen preconditions, weaken postconditions, break invariants or throw new exceptions — and the famous Square-extends-Rectangle failure is the test: if a subclass has to override a method to throw or to silently change meaning, the is-a relationship is a lie and composition or a narrower interface is the fix.
+- [[Interface Segregation Principle]] · week 2 — ISP says no client should be forced to depend on methods it does not use — so interfaces are cut by the role a caller plays (Reader, Writer, Closeable) rather than by the object that implements them — which keeps implementations honest (no empty stubs), keeps callers decoupled from capabilities they never touch, and is why the JDK has Iterable, Comparable and Runnable rather than one fat Object contract.
+- [[Dependency Inversion Principle]] · week 1 — DIP says high-level policy must not depend on low-level detail — both depend on an abstraction the policy owns — which in Java means your service takes interfaces in its constructor and never writes new RazorpayClient() inside; it is what makes code testable without a network, swappable without edits, and it is the principle Spring's dependency injection container exists to serve.
+
+## Modelling and code habits
+
+- [[OOP Pillars]] · week 1 — The four OOP pillars — encapsulation (state behind behaviour), abstraction (contract without mechanism), inheritance (is-a reuse) and polymorphism (one call, many behaviours) — are the vocabulary every LLD interview is graded in; in Java you express them with private fields, interfaces, extends/implements and dynamic dispatch, and the grading question is whether you used each one where it buys something.
+- [[Composition over Inheritance]] · week 5 — Prefer building behaviour by holding collaborators (has-a) over extending a base class (is-a), because inheritance couples you to the parent's internals, fixes the choice at compile time and cannot combine two parents, while composition lets you swap, stack and test each part — the rule is to inherit only for a stable, genuine is-a used through the supertype, and to compose for everything that is 'shares code with'.
+- [[Interfaces vs Abstract Classes]] · week 1 — An interface declares a capability any class can promise (multiple allowed, no state, default methods since Java 8, sealed since 17); an abstract class declares a partial implementation with state and a constructor that subclasses complete (single inheritance) — default to interfaces for every contract you inject or swap, and use an abstract class only when subclasses genuinely share fields or a template skeleton.
+- [[Immutability & Value Objects]] · week 2 — A value object is defined by its fields rather than an identity (two Money(500, INR) are the same thing), and making it immutable — final fields, no setters, operations that return new instances, defensive copies of collections — removes aliasing bugs, makes it safe to share across threads and use as a map key, and in Java 21 is one line with a record plus a compact constructor for validation.
+- [[Enums with Behaviour]] · week 2 — A Java enum is a closed set of singleton objects that can carry fields, constructors, abstract methods implemented per constant, interfaces and static lookup maps — which makes it the lightest way to express a fixed family of behaviours (coin values, vehicle sizes, order-state transitions, log levels) with the compiler enforcing exhaustiveness in a switch; use it when the set is genuinely closed, and a sealed interface or Strategy when it is not.
+- [[Equals, HashCode & Comparable]] · week 6 — Equality is a design decision, not boilerplate: values compare by content (records give you that), entities compare by identity (an id or the reference), and nothing mutable that participates in equals may change while it sits in a HashSet or HashMap; hashCode must agree with equals, Comparable defines the one natural order and Comparator every other — get these wrong and sets lose elements, maps lose keys and sorted collections disagree with equals.
+- [[Exceptions Design]] · week 6 — Exceptions are for the caller who cannot continue — broken invariants, programming errors, infrastructure failures — while expected outcomes (seat taken, insufficient funds, not found) are return values: Optional for misses, a sealed result type for commands; a small domain hierarchy (one base, a handful of specific unchecked exceptions carrying codes and context) replaces checked exceptions in service code, and the boundary layer translates to HTTP or messages — so flow control never runs on try/catch.
+- [[Generics for LLD]] · week 7 — Generics in an LLD answer are about expressing a design constraint in the type — a Repository<T, ID> that cannot return the wrong entity, an EventBus whose handlers only see their event type, a Cache<K, V> whose eviction strategy sees the same K — with bounded types for 'any comparable key', wildcards by PECS (producer extends, consumer super), and the one justified cast hidden behind a typed key; erasure explains why a Class<T> token is needed and why List<Integer> is not a List<Number>.
+- [[Object Modelling from Requirements]] · week 2 — The repeatable way to get from a requirement sentence to a class diagram: underline nouns (candidate classes), underline verbs (candidate methods, homed on the noun that owns the data they change), classify each noun as entity, value, policy, or mere attribute, draw has-a/uses-a before is-a, find the aggregate root the caller talks to, locate the seams where requirements say 'may change', and only then name patterns — seven steps that take six minutes and produce the twelve boxes the rest of the round stands on.
+- [[UML & Mermaid Class Diagrams]] · week 2 — The three UML diagrams an LLD round uses — the class diagram for structure and seams, the sequence diagram for one flow across objects, the state diagram for an entity's lifecycle — what each must show and must omit, the notation that interviewers actually read, how to draw each in minutes on a whiteboard, and the Mermaid syntax (classDiagram, sequenceDiagram, stateDiagram-v2) this vault uses so the same diagrams live in your notes.
+- [[DRY, KISS & YAGNI]] · week 3 — Three brakes on a design: DRY removes duplicated knowledge (not duplicated lines) so a rule changes in one place; KISS keeps the simplest design that meets the stated requirements, measured by how many things a reader must hold in their head; YAGNI refuses abstractions for requirements nobody stated — together they are the antidote to the over-engineering that loses more LLD rounds than under-engineering, and they decide which patterns you leave out.
+- [[Cohesion & Coupling]] · week 5 — Cohesion is how much a class's members belong together (one reason to change, one actor, data and the methods that use it in the same place); coupling is how much one class must know about another to work (its type, its fields, its construction, its timing); good designs maximise the first and minimise the second by depending on narrow interfaces, passing values not objects-with-state, and letting the owner of data do the work — the two words behind every SOLID principle and the first thing a reviewer feels when reading a class diagram.
+- [[Law of Demeter & Tell Don't Ask]] · week 5 — Law of Demeter: a method talks only to its own fields, its parameters, objects it creates and its class's methods — never to the result of a result (a.getB().getC().doIt()) — and Tell Don't Ask: instead of pulling state out of an object to decide what to do with it, tell the object what you want and let it decide; together they move behaviour next to the data it needs, kill train-wreck navigation chains, and make the owner of a rule the only class that can break it.
+
+## Live status
+
+![[Concepts.base#All]]
+
+## Related
+- [[Design Patterns MOC]] — the patterns these principles produce
+- [[Java Idioms for LLD]] · [[Object Modelling from Requirements]] · [[LLD Dashboard]]

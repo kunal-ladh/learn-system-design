@@ -1,0 +1,130 @@
+filters:
+  and:
+    - file.hasTag("pattern")
+formulas:
+  due: 'if(next_review, if(next_review <= today(), "due", "scheduled"), "unscheduled")'
+  rank: 'if(tier == "core", 1, if(tier == "recognise", 2, 3))'
+properties:
+  file.name:
+    displayName: Pattern
+  formula.due:
+    displayName: Review
+  formula.rank:
+    displayName: "#"
+  last_reviewed:
+    displayName: Last reviewed
+  next_review:
+    displayName: Next review
+views:
+  - type: table
+    name: All
+    groupBy:
+      property: category
+      direction: ASC
+    order:
+      - file.name
+      - tier
+      - week
+      - status
+      - confidence
+      - next_review
+    sort:
+      - property: formula.rank
+        direction: ASC
+      - property: week
+        direction: ASC
+    summaries:
+      confidence: Average
+      file.name: Filled
+  - type: table
+    name: By tier
+    groupBy:
+      property: tier
+      direction: ASC
+    order:
+      - file.name
+      - category
+      - week
+      - status
+      - confidence
+    sort:
+      - property: week
+        direction: ASC
+      - property: file.name
+        direction: ASC
+    summaries:
+      confidence: Average
+      file.name: Filled
+  - type: table
+    name: Core
+    filters:
+      and:
+        - 'tier == "core"'
+    order:
+      - file.name
+      - category
+      - week
+      - status
+      - confidence
+      - next_review
+    sort:
+      - property: week
+        direction: ASC
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: Recognise
+    filters:
+      and:
+        - 'tier == "recognise"'
+    order:
+      - file.name
+      - category
+      - week
+      - status
+      - confidence
+    sort:
+      - property: week
+        direction: ASC
+  - type: table
+    name: Skip
+    filters:
+      and:
+        - 'tier == "skip"'
+    order:
+      - file.name
+      - category
+      - week
+      - status
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: Not started
+    filters:
+      and:
+        - 'status == "not-started"'
+    order:
+      - file.name
+      - week
+      - tier
+      - category
+    sort:
+      - property: week
+        direction: ASC
+      - property: formula.rank
+        direction: ASC
+  - type: table
+    name: Understood
+    filters:
+      and:
+        - 'status == "understood" || status == "applied"'
+    order:
+      - file.name
+      - tier
+      - status
+      - confidence
+      - next_review
+    sort:
+      - property: next_review
+        direction: ASC

@@ -1,0 +1,21 @@
+filters:
+  and:
+    - or:
+        - file.hasTag("guide")
+        - file.hasTag("framework")
+properties:
+  file.name:
+    displayName: Guide
+views:
+  - type: table
+    name: All
+    groupBy:
+      property: category
+      direction: ASC
+    order:
+      - file.name
+      - type
+      - summary
+    sort:
+      - property: file.name
+        direction: ASC

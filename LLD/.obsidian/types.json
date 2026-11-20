@@ -1,0 +1,25 @@
+{
+  "types": {
+    "aliases": "aliases",
+    "tags": "tags",
+    "cssclasses": "multitext",
+    "type": "text",
+    "category": "text",
+    "priority": "text",
+    "status": "text",
+    "confidence": "number",
+    "last_reviewed": "date",
+    "next_review": "date",
+    "created": "date",
+    "updated": "date",
+    "period_start": "date",
+    "period_end": "date",
+    "week": "number",
+    "related": "multitext",
+    "summary": "text",
+    "title": "text",
+    "tier": "text",
+    "patterns": "multitext",
+    "last_worked": "date"
+  }
+}

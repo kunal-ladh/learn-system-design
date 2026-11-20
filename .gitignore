@@ -23,6 +23,8 @@ career-prep-docs/learning docs/spring-boot-101.md
 career-prep-docs/learning docs/spring-boot-4-migration-guide.md
 career-prep-docs/learning docs/system-design-101.md
 career-prep-docs/linkedin-cheatsheet.md
+# Behavioural vault - written from the documents above, so it stays local as well
+Behavioural/
 
 # Obsidian per-machine state (HLD vault)
 HLD/.obsidian/workspace.json
@@ -31,3 +33,11 @@ HLD/.obsidian/workspace-mobile.json
 # Obsidian per-machine state (DSA vault)
 DSA/.obsidian/workspace.json
 DSA/.obsidian/workspace-mobile.json
+
+# Obsidian per-machine state (Java & Spring vault)
+Java & Spring/.obsidian/workspace.json
+Java & Spring/.obsidian/workspace-mobile.json
+
+# Obsidian per-machine state (LLD vault)
+LLD/.obsidian/workspace.json
+LLD/.obsidian/workspace-mobile.json

@@ -1,0 +1,54 @@
+filters:
+  and:
+    - file.hasTag("version")
+properties:
+  file.name:
+    displayName: Release
+  java_version:
+    displayName: Java
+  lts:
+    displayName: LTS
+  released:
+    displayName: Released
+views:
+  - type: table
+    name: All
+    order:
+      - file.name
+      - java_version
+      - lts
+      - released
+      - status
+      - confidence
+    sort:
+      - property: java_version
+        direction: ASC
+  - type: table
+    name: LTS only
+    filters:
+      and:
+        - 'lts == true'
+    order:
+      - file.name
+      - java_version
+      - released
+      - status
+      - confidence
+      - summary
+    sort:
+      - property: java_version
+        direction: ASC
+  - type: table
+    name: Newer than 21
+    filters:
+      and:
+        - 'java_version > 21'
+    order:
+      - file.name
+      - java_version
+      - lts
+      - released
+      - status
+    sort:
+      - property: java_version
+        direction: ASC
