@@ -1,0 +1,151 @@
+filters:
+  and:
+    - file.hasTag("story")
+formulas:
+  due: 'if(next_review, if(next_review <= today(), "due", "scheduled"), "unscheduled")'
+  stage: 'if(status == "draft", 0, if(status == "rehearsed", 1, if(status == "polished", 2, 3)))'
+  kind: 'if(file.hasTag("template"), "template to fill", "written")'
+properties:
+  file.name:
+    displayName: Story
+  formula.due:
+    displayName: Review
+  formula.stage:
+    displayName: Stage
+  formula.kind:
+    displayName: Kind
+  last_reviewed:
+    displayName: Last rehearsed
+  next_review:
+    displayName: Next rehearsal
+views:
+  - type: table
+    name: All
+    groupBy:
+      property: project
+      direction: ASC
+    order:
+      - file.name
+      - period
+      - themes
+      - verified
+      - status
+      - confidence
+      - last_reviewed
+      - next_review
+    sort:
+      - property: file.name
+        direction: ASC
+    summaries:
+      confidence: Average
+      file.name: Filled
+  - type: table
+    name: To verify
+    filters:
+      and:
+        - 'verified != true'
+        - '!file.hasTag("template")'
+    order:
+      - file.name
+      - project
+      - priority
+      - status
+      - confidence
+    sort:
+      - property: priority
+        direction: ASC
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: Templates to fill
+    filters:
+      and:
+        - file.hasTag("template")
+    order:
+      - file.name
+      - themes
+      - priority
+      - status
+      - confidence
+    sort:
+      - property: priority
+        direction: ASC
+  - type: table
+    name: By status
+    groupBy:
+      property: status
+      direction: ASC
+    order:
+      - file.name
+      - project
+      - themes
+      - verified
+      - confidence
+      - last_reviewed
+      - next_review
+    sort:
+      - property: confidence
+        direction: ASC
+  - type: table
+    name: High priority
+    filters:
+      and:
+        - 'priority == "high"'
+    order:
+      - file.name
+      - project
+      - themes
+      - verified
+      - status
+      - confidence
+      - next_review
+    sort:
+      - property: formula.stage
+        direction: ASC
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: Rehearsed this week
+    filters:
+      and:
+        - 'last_reviewed >= today() - "7 days"'
+    order:
+      - file.name
+      - project
+      - status
+      - confidence
+      - last_reviewed
+    sort:
+      - property: last_reviewed
+        direction: DESC
+  - type: table
+    name: Polished
+    filters:
+      and:
+        - 'status == "polished"'
+    order:
+      - file.name
+      - project
+      - themes
+      - confidence
+      - last_reviewed
+      - next_review
+    sort:
+      - property: next_review
+        direction: ASC
+  - type: table
+    name: Needs revision
+    filters:
+      and:
+        - or:
+            - 'status == "needs-revision"'
+            - 'next_review <= today()'
+    order:
+      - file.name
+      - project
+      - status
+      - confidence
+      - next_review
+    sort:
+      - property: next_review
+        direction: ASC

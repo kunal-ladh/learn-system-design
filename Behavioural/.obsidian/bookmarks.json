@@ -1,0 +1,165 @@
+{
+  "items": [
+    {
+      "type": "file",
+      "ctime": 1793721950267,
+      "path": "00 Dashboard/Behavioural Dashboard.md",
+      "title": "Dashboard"
+    },
+    {
+      "type": "file",
+      "ctime": 1793721950267,
+      "path": "Start Here.md",
+      "title": "Start Here"
+    },
+    {
+      "type": "group",
+      "ctime": 1793721950267,
+      "title": "Stories",
+      "items": [
+        {
+          "type": "file",
+          "ctime": 1793721950267,
+          "path": "01 Stories/Stories MOC.md",
+          "title": "Stories MOC"
+        },
+        {
+          "type": "file",
+          "ctime": 1793721950267,
+          "path": "04 Frameworks/Story Selection Matrix.md",
+          "title": "Story selection matrix"
+        },
+        {
+          "type": "file",
+          "ctime": 1793721950267,
+          "path": "Excalidraw/Maps/Stories by Theme Map.excalidraw.md",
+          "title": "Stories by theme (Excalidraw)"
+        },
+        {
+          "type": "file",
+          "ctime": 1793721950267,
+          "path": "Excalidraw/Maps/Behavioural Map.excalidraw.md",
+          "title": "Vault map (Excalidraw)"
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "ctime": 1793721950267,
+      "title": "Questions",
+      "items": [
+        {
+          "type": "file",
+          "ctime": 1793721950267,
+          "path": "02 Questions/Questions MOC.md",
+          "title": "Questions MOC"
+        },
+        {
+          "type": "file",
+          "ctime": 1793721950267,
+          "path": "03 Themes/Themes MOC.md",
+          "title": "Themes MOC"
+        },
+        {
+          "type": "file",
+          "ctime": 1793721950267,
+          "path": "00 Dashboard/Revision Queue.base",
+          "title": "Revision Queue"
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "ctime": 1793721950267,
+      "title": "Before an interview",
+      "items": [
+        {
+          "type": "file",
+          "ctime": 1793721950267,
+          "path": "04 Frameworks/Resume Walkthrough Script.md",
+          "title": "Resume walkthrough"
+        },
+        {
+          "type": "file",
+          "ctime": 1793721950267,
+          "path": "04 Frameworks/Red Flags to Avoid.md",
+          "title": "Red flags"
+        },
+        {
+          "type": "file",
+          "ctime": 1793721950267,
+          "path": "04 Frameworks/Questions to Ask the Interviewer.md",
+          "title": "Questions to ask"
+        },
+        {
+          "type": "file",
+          "ctime": 1793721950267,
+          "path": "04 Frameworks/Follow-up Probes and How to Handle Them.md",
+          "title": "Follow-up probes"
+        },
+        {
+          "type": "file",
+          "ctime": 1793721950267,
+          "path": "04 Frameworks/Behavioural Round Formats.md",
+          "title": "Round formats"
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "ctime": 1793721950267,
+      "title": "Practise",
+      "items": [
+        {
+          "type": "file",
+          "ctime": 1793721950267,
+          "path": "04 Frameworks/Rehearsal Protocol.md",
+          "title": "Rehearsal protocol"
+        },
+        {
+          "type": "file",
+          "ctime": 1793721950267,
+          "path": "04 Frameworks/STAR Method for SDE-2.md",
+          "title": "STAR method"
+        },
+        {
+          "type": "file",
+          "ctime": 1793721950267,
+          "path": "04 Frameworks/Answer Timing & Structure.md",
+          "title": "Timing and structure"
+        },
+        {
+          "type": "file",
+          "ctime": 1793721950267,
+          "path": "05 Reviews/Reviews MOC.md",
+          "title": "Weekly reviews"
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "ctime": 1793721950267,
+      "title": "Vault",
+      "items": [
+        {
+          "type": "file",
+          "ctime": 1793721950267,
+          "path": "04 Frameworks/Frameworks MOC.md",
+          "title": "Frameworks MOC"
+        },
+        {
+          "type": "file",
+          "ctime": 1793721950267,
+          "path": "Workspace Guide.md",
+          "title": "Workspace Guide"
+        },
+        {
+          "type": "file",
+          "ctime": 1793721950267,
+          "path": "Plugins to Install.md",
+          "title": "Plugins to Install"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,180 @@
+filters:
+  and:
+    - file.hasTag("question")
+formulas:
+  due: 'if(next_review, if(next_review <= today(), "due", "scheduled"), "unscheduled")'
+  stage: 'if(status == "not-started", 0, if(status == "outlined", 1, if(status == "rehearsed", 2, 3)))'
+properties:
+  file.name:
+    displayName: Question
+  formula.due:
+    displayName: Review
+  formula.stage:
+    displayName: Stage
+  last_reviewed:
+    displayName: Last rehearsed
+  next_review:
+    displayName: Next rehearsal
+views:
+  - type: table
+    name: All
+    groupBy:
+      property: category
+      direction: ASC
+    order:
+      - file.name
+      - priority
+      - themes
+      - stories
+      - status
+      - confidence
+      - last_reviewed
+      - next_review
+    sort:
+      - property: file.name
+        direction: ASC
+    summaries:
+      confidence: Average
+      file.name: Filled
+  - type: table
+    name: High priority not started
+    filters:
+      and:
+        - 'status == "not-started"'
+        - 'priority == "high"'
+    order:
+      - file.name
+      - category
+      - themes
+      - stories
+    sort:
+      - property: category
+        direction: ASC
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: Not started
+    filters:
+      and:
+        - 'status == "not-started"'
+    order:
+      - file.name
+      - category
+      - priority
+      - themes
+      - stories
+    sort:
+      - property: priority
+        direction: ASC
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: Outlined
+    filters:
+      and:
+        - 'status == "outlined"'
+    order:
+      - file.name
+      - category
+      - stories
+      - confidence
+      - last_reviewed
+    sort:
+      - property: last_reviewed
+        direction: DESC
+  - type: table
+    name: Rehearsed
+    filters:
+      and:
+        - 'status == "rehearsed"'
+    order:
+      - file.name
+      - category
+      - stories
+      - confidence
+      - last_reviewed
+      - next_review
+    sort:
+      - property: next_review
+        direction: ASC
+  - type: table
+    name: Generic
+    filters:
+      and:
+        - 'category == "Generic"'
+    order:
+      - file.name
+      - priority
+      - themes
+      - stories
+      - status
+      - confidence
+    sort:
+      - property: priority
+        direction: ASC
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: Fintech
+    filters:
+      and:
+        - 'category == "Fintech"'
+    order:
+      - file.name
+      - priority
+      - themes
+      - stories
+      - status
+      - confidence
+    sort:
+      - property: priority
+        direction: ASC
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: Hiring manager
+    filters:
+      and:
+        - 'category == "Hiring Manager"'
+    order:
+      - file.name
+      - priority
+      - themes
+      - stories
+      - status
+      - confidence
+    sort:
+      - property: priority
+        direction: ASC
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: Rehearsed this week
+    filters:
+      and:
+        - 'last_reviewed >= today() - "7 days"'
+    order:
+      - file.name
+      - category
+      - status
+      - confidence
+      - last_reviewed
+    sort:
+      - property: last_reviewed
+        direction: DESC
+  - type: table
+    name: Needs revision
+    filters:
+      and:
+        - or:
+            - 'status == "needs-revision"'
+            - 'next_review <= today()'
+    order:
+      - file.name
+      - category
+      - status
+      - confidence
+      - next_review
+    sort:
+      - property: next_review
+        direction: ASC

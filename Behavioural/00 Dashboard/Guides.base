@@ -1,0 +1,43 @@
+filters:
+  and:
+    - or:
+        - file.hasTag("guide")
+        - file.hasTag("framework")
+        - file.hasTag("theme")
+properties:
+  file.name:
+    displayName: Note
+views:
+  - type: table
+    name: All
+    groupBy:
+      property: type
+      direction: ASC
+    order:
+      - file.name
+      - summary
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: Frameworks
+    filters:
+      and:
+        - file.hasTag("framework")
+    order:
+      - file.name
+      - summary
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: Themes
+    filters:
+      and:
+        - file.hasTag("theme")
+    order:
+      - file.name
+      - summary
+    sort:
+      - property: file.name
+        direction: ASC
