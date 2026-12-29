@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Focus Areas and 6-Month KPIs - Kunal Ladhani</title><link rel="stylesheet" href="style.css"></head><body>
+<header><h1>Lessons, Focus Areas and 6-Month KPIs</h1>
+<div class="sub">Kunal Ladhani (F2189) · SDE 1 · Product Development · Reporting manager: Rakshith D · Attachment to Q3, Q4 and Q5 of the Annual Performance Review</div></header>
+
+<h2>What I will do differently (from this year's misses)</h2>
+<table>
+<tr><th style="width:30%">Miss</th><th style="width:33%">What I learned</th><th>What changes</th></tr>
+<tr><td>Savings Jar not yet in production; the release moved 4 times during backend development</td><td>I accepted a date before confirming the bank's lien behaviour, and the bank's answers changed the design twice</td><td>Confirm partner contracts before estimating; plan in releasable slices with an explicit buffer for partner-driven change</td></tr>
+<tr><td>39 of my PRs open at review time, including a 149-commit Jar PR too large to review in one pass; finished fixes waiting on branches (BHAR-910, dead-code removal, log masking)</td><td>Value lands when code is merged and deployed, not when it is written</td><td>At most 10 open PRs, none older than 30 days; smaller PRs; weekly follow-up and clean-up</td></tr>
+<tr><td>No alert came out of this year's incidents; some faults were found weeks or years late</td><td>A fix without a monitor leaves the next failure silent</td><td>An RCA closes only when its monitor exists; SLO alerts on every production Bharat service</td></tr>
+<tr><td>One of my releases caused production defects and another needed a same-day follow-up fix; tests were often written after shipping; 57 approved security-gate exceptions, some for recurring findings not fixed at source</td><td>Tests and green gates are part of the change, not a follow-up</td><td>Tests in the same PR; CI runs tests and reports coverage; repositories kept gate-green</td></tr>
+<tr><td>I reviewed far fewer PRs than I wrote, and my knowledge sharing was written (guides, RCA, repo docs) rather than in sessions</td><td>At SDE2 level, multiplying the team matters as much as my own output</td><td>Regular teammate reviews, 3 KT sessions, mentoring newer engineers</td></tr>
+<tr><td>Platform migration unfinished: 6 services still on the legacy cluster</td><td>Its Kubernetes version leaves standard support on 2 Dec 2026</td><td>Agreed migration plan and dates; a real Jira ticket for every change instead of a placeholder</td></tr>
+</table>
+
+<h2>Focus areas for the coming year</h2>
+<div class="two">
+<div class="box"><h3>1. Savings Jar in production</h3><p>Own the launch, post-launch metrics and money-movement correctness (divergence alerts, replay and retry safety), then design Phase 2 (auto-debit) with the PM.</p></div>
+<div class="box"><h3>2. Finish the platform migration</h3><p>Move customer-service, weir, bharat-vas, transaction, ledger and UCS to Facets; right-size requests against measured usage; retire Datadog leftovers and end-of-life Lambda runtimes.</p></div>
+<div class="box"><h3>3. From dashboards to alerts</h3><p>SLOs and alerts for 5xx, restarts and OOM, database latency and auth errors on every production Bharat service.</p></div>
+<div class="box"><h3>4. Close open security and compliance items</h3><p>Singapore KYC writes (BHAR-962), UAT bucket move (BHAR-934), OTP binding (BHAR-933), PII masking in shared clients, credential-hygiene follow-ups with InfoSec.</p></div>
+<div class="box"><h3>5. Engineering quality</h3><p>Tests and coverage in CI, starting with the 12 zero-downtime services, at least 70% coverage on new code, smaller PRs, a work-in-progress limit.</p></div>
+<div class="box"><h3>6. Growing into SDE2</h3><p>Weekly teammate reviews, KT sessions, mentoring, and a reviewed design document before any change larger than one sprint.</p></div>
+</div>
+<p class="k">Skills to build: distributed money-flow design (idempotency, reconciliation, sagas); Spring Boot 4 and Java 25 virtual threads; Kubernetes reliability (SLOs, capacity planning); written communication with banks and partners.</p>
+
+<h2>Measurable KPIs, 9 Oct 2026 – 31 Mar 2027</h2>
+<table>
+<tr><th style="width:3%">#</th><th style="width:19%">KPI</th><th style="width:28%">Baseline (measured 8 Oct 2026)</th><th style="width:34%">Target</th><th style="width:16%">By</th></tr>
+<tr><td>1</td><td>Savings Jar in production</td><td>Built and UAT-tested; story in product/design review; Jar PRs #681, #755, #316, #555 open without a human review yet; release train 3.93.0 on 20 Oct</td><td>PRs merged and live; then 0 P0/P1 money-movement defects in the first 90 days and no bank/ledger divergence unresolved &gt; 24 h</td><td>20 Oct train or the following one (confirm)</td></tr>
+<tr><td>2</td><td>Bharat services on Facets</td><td>9 of 14 deployments in the Bharat namespaces; 6 services on the legacy cluster (incl. transaction, ledger, UCS in prod-platform)</td><td>Plan agreed with DevOps; ≥ 3 services moved; all 6 moved</td><td>31 Oct / 31 Dec 2026 / 31 Mar 2027</td></tr>
+<tr><td>3</td><td>Alerting coverage</td><td>2 Bharat monitors exist (fleet 5xx, SME heap), none from an incident; no DB-latency monitor</td><td>Restart/OOM and DB p99 alerts on all 23 production workloads where they apply; 5xx (probe paths excluded) and auth-error alerts on the HTTP services; 100% of RCAs closed with a monitor</td><td>31 Dec 2026</td></tr>
+<tr><td>4a</td><td>agent-onboarding errors</td><td>49,873 ERROR lines a week (98.9% one cause)</td><td>Under 1,000 a week (BHAR-971)</td><td>31 Jan 2027</td></tr>
+<tr><td>4b</td><td>Log correlation</td><td>65.6% of auth-service lines have no correlation id</td><td>Under 5% (BHAR-910), target confirmed two weeks after the merge</td><td>31 Jan 2027</td></tr>
+<tr><td>4c</td><td>sme-api readiness flapping</td><td>3,522 readiness 503s in 30 days</td><td>Under 100 in 30 days</td><td>31 Jan 2027</td></tr>
+<tr><td>4d</td><td>Data residency</td><td>~300–630 new objects a day still landing in the Singapore customer bucket; writer not yet identified</td><td>0 (BHAR-962)</td><td>31 Jan 2027</td></tr>
+<tr><td>5</td><td>Tech debt</td><td>16 evidence-backed tickets, 0 Done</td><td>At least 10 Done</td><td>31 Mar 2027</td></tr>
+<tr><td>6</td><td>Work in progress</td><td>39 open PRs authored</td><td>≤ 10 open at any time, none older than 30 days (excluding PRs blocked on a bank)</td><td>From 31 Dec 2026</td></tr>
+<tr><td>7</td><td>Test discipline</td><td>Most Bharat repos build with tests skipped (a team convention); some existing suites fail; coverage not measured</td><td>Tests and coverage in CI for the 12 zero-downtime services; ≥ 70% coverage on new code</td><td>31 Mar 2027</td></tr>
+<tr><td>8</td><td>Security gates</td><td>57 InfoSec exception requests in the past year (34 in the Nov–Dec 2025 migration wave)</td><td>≤ 10 in the next six months, including the KPI 2 migration builds</td><td>31 Mar 2027</td></tr>
+<tr><td>9</td><td>Incident response</td><td>No P0/P1 field in Jira (all 19 bugs this year are Medium); BHAR-649, called a P0, fix merged 5h48m after the ticket</td><td>Severity recorded on every production issue; P0 fixed in production ≤ 4 h; P1 ≤ 1 day (SDE2 rubric)</td><td>Ongoing</td></tr>
+<tr><td>10</td><td>Right-sizing</td><td>weir requests 500m CPU, uses 53m (p95); ledger 200m vs 4.7m; 4 Facets services exceed their memory request</td><td>Every Bharat workload's requests between 1.5× and 2× of its p95 usage (below the HPAs' 70% CPU / 80% memory targets); limits above 30-day peaks; 0 new OOM kills</td><td>31 Dec 2026</td></tr>
+<tr><td>11</td><td>Reviews and mentoring</td><td>Teammate reviews not tracked; no formal KT sessions recorded</td><td>A review on every teammate PR in the Bharat repos; ≥ 2 teammate PR reviews a week across Bharat, DCB and shared repos; 3 KT sessions; a reviewed design doc for every change &gt; 1 sprint</td><td>31 Mar 2027</td></tr>
+</table>
+<p class="note">Baselines come from Jira, Bitbucket, groundcover and AWS, measured on 8 Oct 2026. Targets that depend on others: 1 (product/design sign-off, review of the Jar PRs, release train), 2 and 10 (DevOps capacity), 4d (DevOps S3 access logging and the owners of the upload path and the replica), 5 (sprint priorities agreed with my manager), 7 (team agreement to run tests in CI).</p>
+</body></html>

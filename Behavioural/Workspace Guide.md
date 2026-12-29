@@ -6,7 +6,7 @@ category: Guides
 tags: [guide]
 summary: "The machinery of this vault: folders, note types and properties, the Bases on the dashboard, the Dataview panels, templates, the Excalidraw canvases, the privacy rule, and the conventions shared with the HLD, DSA, LLD and Java & Spring vaults."
 created: 2026-11-20
-updated: 2026-11-20
+updated: 2026-12-07
 ---
 
 # Workspace Guide
@@ -26,7 +26,8 @@ Behavioural/
   03 Themes/        12 theme notes + Themes MOC
   04 Frameworks/    9 framework notes + Frameworks MOC
   05 Reviews/       weekly reviews + Reviews MOC
-  Excalidraw/       Maps/ (vault map, stories by theme), Stories/, Questions/, Themes/, Guides/
+  06 Project Deep Dives/  13 deep dives + Deep Dive Method + Project Deep Dives MOC + Deep Dives.base (kept out of git)
+  Excalidraw/       Maps/ (vault map, stories by theme), Stories/, Questions/, Themes/, Guides/, Deep Dives/ (kept out of git)
   Templates/        Story, Question, Weekly Review
   Attachments/
   .obsidian/        app, appearance (snippet on), community-plugins, templates, types, graph colours, bookmarks, snippets/behavioural-workspace.css
@@ -38,6 +39,7 @@ Behavioural/
 |---|---|---|---|
 | `story` | 01 Stories | `project`, `period`, `themes`, `verified`, `priority`, `status`, `confidence`, `last_reviewed`, `next_review` | draft · rehearsed · polished · needs-revision |
 | `question` | 02 Questions | `category` (Generic / Fintech / Hiring Manager), `themes`, `stories`, `priority`, `status`, `confidence`, `last_reviewed`, `next_review` | not-started · outlined · rehearsed · needs-revision |
+| `deep-dive` | 06 Project Deep Dives | `project`, `period`, `lenses`, `verified`, `priority`, `status`, `confidence`, `last_reviewed`, `next_review` | draft · rehearsed · polished · needs-revision |
 | `theme` | 03 Themes | none (reference) | — |
 | `framework`, `guide` | 04 Frameworks, root | none (reference) | — |
 | `moc` | one per folder | none | — |
@@ -49,8 +51,9 @@ Dates are `YYYY-MM-DD`; `confidence` is 1–5 and comes from the seven-point rub
 
 - **Stories.base** — All (grouped by project), To verify, Templates to fill, By status, High priority, Rehearsed this week, Polished, Needs revision.
 - **Questions.base** — All (grouped by category), High priority not started, Not started, Outlined, Rehearsed, Generic, Fintech, Hiring manager, Rehearsed this week, Needs revision.
-- **Revision Queue.base** — Due now (flagged → due → low confidence → stale, 15 rows), Flagged, Low confidence, Scheduled; covers stories and questions once they have left `draft` / `not-started`.
+- **Revision Queue.base** — Due now (flagged → due → low confidence → stale, 15 rows), Flagged, Low confidence, Scheduled; covers stories, questions and deep dives once they have left `draft` / `not-started`.
 - **Reviews.base** — Latest, All. **Guides.base** — All, Frameworks, Themes.
+- **Deep Dives.base** (in `06 Project Deep Dives`) — All, To verify, Due; embedded in [[Project Deep Dives MOC]].
 
 Open a `.base` file directly to edit cells in place; the embeds on the dashboard (`![[Stories.base#To verify]]`) are the same views.
 
@@ -64,7 +67,7 @@ The folded panels on the dashboard — coverage by theme, counts by status, open
 
 ## Excalidraw canvases
 
-Every Mermaid flowchart in a note has an editable Excalidraw twin in a folded callout right under it (the one sequence diagram stays Mermaid-only). Two maps are generated: the **vault map** — every note by folder — and **stories by theme**, one frame per theme listing its stories, with templates drawn dashed. There are 62 canvases; all are laid out with orthogonal arrows, and all can be edited freely — the Mermaid in the note stays the reference.
+Every Mermaid flowchart in a note has an editable Excalidraw twin in a folded callout right under it (sequence diagrams stay Mermaid-only). Two maps are generated: the **vault map** — every note by folder — and **stories by theme**, one frame per theme listing its stories, with templates drawn dashed. There are 78 canvases, 16 of them for the deep dives and kept out of git with them; all are laid out with orthogonal arrows, and all can be edited freely — the Mermaid in the note stays the reference.
 
 ## Privacy
 

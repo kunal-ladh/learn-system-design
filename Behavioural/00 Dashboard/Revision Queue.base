@@ -3,6 +3,7 @@ filters:
     - or:
         - file.hasTag("story")
         - file.hasTag("question")
+        - file.hasTag("deep-dive")
     - 'status != "not-started"'
     - 'status != "draft"'
 formulas:

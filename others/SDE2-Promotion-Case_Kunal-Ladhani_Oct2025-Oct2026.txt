@@ -1,0 +1,2216 @@
+================================================================================
+KUNAL LADHANI (F2189) - PERFORMANCE REVIEW & SDE2 PROMOTION CASE
+Review window: 1 Oct 2025 - 7 Oct 2026 (plus planned / in-flight work)
+Current designation: SDE 1, Tech (per Annual Appraisal 2023-24)   Target: SDE 2 + hike
+Prepared: 8 Oct 2026
+================================================================================
+
+HOW TO READ THIS DOCUMENT
+-------------------------
+Every claim carries an evidence tag:
+  [V]  verified against a primary source: git commit (author email kunal.ladhani@goniyo.com),
+       Bitbucket PR (author account 63a2cf6815d69a40aa171178), Jira issue, or Confluence page.
+  [I]  inferred from evidence; the inference is stated.
+  [NEEDS INPUT]  only you can supply this (meetings, chats, business numbers, names).
+Keys: BHAR-* = Bharat Jira project; GO-* = Global/OneApp (DCB); IS-* = InfoSec Support;
+NDT-* = DevOps board; ICR-* = change requests. PR numbers are Bitbucket (workspace ninjafactory).
+Nothing here is padded: where evidence is thin it says so. Section 11 lists what you must add.
+
+Sources swept (all pulled 7-8 Oct 2026):
+  - 25 git repositories (one investigation per repo, exact-email author match, all refs)
+  - Bitbucket PRs for each repo (author / closed_by account id)
+  - Jira: 236 issues resolved where you were assignee, 243 unresolved, 171 you reported,
+    the Savings Jar epic tree (39 children, changelogs, comments)
+  - Confluence: 23 pages where you are creator/contributor (9 created in window), comments, mentions
+  - Your Claude Code history (7,350 prompts May-Oct 2026, 127 sessions Sep-Oct 2026,
+    28 daily work-log folders Jul-Oct 2026)
+  - Your own April 2026 contributions write-up and the 2023-24 appraisal (SDE1, Darwinbox)
+  - Niyo's "KPIS: SDE2" rubric (Confluence page 3721560811, space LET)
+
+TABLE OF CONTENTS
+-----------------
+ 1. Executive summary - the case in one page
+ 2. Headline metrics
+ 3. Timeline, month by month (Oct 2025 - Oct 2026)
+ 4. Major initiatives (scope, your role, evidence, outcome, SDE2 KPIs evidenced)
+    4.1  Bharat platform migration to Facets / EKS (x2-core account)
+    4.2  Observability migration: Datadog -> Prometheus / OpenTelemetry / groundcover
+    4.3  Zero-Downtime Deployment (ZDD) standard across 12 Bharat services
+    4.4  DCB Savings Jar - new product built end-to-end (in UAT, pre-release)
+    4.5  Production reliability, incident response and RCAs
+    4.6  Security, Secure-SDLC gates, secrets/PII hygiene, data residency
+    4.7  Yes Bank Bharat Prepaid: product, regulatory and audit work
+    4.8  NSDL services
+    4.9  Tech-debt programme: found, filed, fixed
+    4.10 Documentation, API specs and knowledge capture
+    4.11 Smaller repositories
+ 5. Production issues resolved (dated table)
+ 6. Cross-team, stakeholder and guidance evidence
+ 7. Planned and in-flight work
+ 8. SDE2 KPI mapping (Niyo rubric, 24 KPIs)
+ 9. Growth versus the 2023-24 SDE1 KRAs
+10. Keka annual review: answers to the five self-assessment questions
+11. What only you can add (gaps)
+12. Method and caveats
+Appendix A. Per-repository evidence table
+Appendix B. Jira: resolved issues by epic, tickets filed, planned items
+Appendix C. Confluence pages authored
+Appendix D. Merged pull requests by repository
+
+================================================================================
+1. EXECUTIVE SUMMARY - THE CASE IN ONE PAGE
+================================================================================
+
+In the review window I operated as the de-facto backend owner of the Niyo Bharat
+service fleet (Yes Bank prepaid + NSDL programmes, 12+ Java/Node services) while
+simultaneously building a brand-new regulated product (DCB Savings Jar) for the
+Global/OneApp team. The year moved from "feature developer on a few services" to
+"owner of fleet-wide platform programmes, production health and a new product line".
+
+Scope and volume [V]
+  - 1,359 commits merged to the default branches of 16 repositories (25 touched in all), plus ~260 commits on
+    long-lived trunks / release-pending branches (Savings Jar, leap-auth, bedrock-iam);
+    2,355 commits across all refs. 217 pull requests authored and merged.
+  - 236 Jira issues resolved (165 still assigned to me, 71 now assigned to others, 46 of them to QA for verification [I]);
+    171 Jira tickets filed by me (90 tasks, 49 sub-tasks, 28 ICR change requests, 4 other).
+  - 9 repositories I had never touched before this window, including 5 services
+    new to me (dcb-opb-onboarding, dcb-opb-bff, dcb-connector, dcb-master, leap-auth-service).
+  - 9 Confluence pages authored, 7 of them substantive (migration guides, an RCA, an observability spec,
+    OpenAPI docs covering 496 operations) plus 6 team pages I contributed to.
+
+Four fleet-wide programmes I drove [V] (status per bullet: two complete, two in progress)
+  1. Facets / EKS migration of the Bharat fleet into the x2-core AWS account (Oct 2025 - Mar 2026):
+     pipelines, secrets to AWS Secrets Manager, domain cut-over (BHAR-566/573/574/575/679),
+     documented on Confluence (pages 4446978057, 4447928330, 4448944147). Live today: 9 of 14 active
+     Bharat app deployments run on the Graviton Facets cluster; customer-service, weir and
+     bharat-vas remain in the legacy cluster's prod-bharat namespace, and transaction, ledger and UCS in its prod-platform namespace (the 14 counts only the Bharat-named namespaces); 6 of the 9 Facets deployments are services I migrated.
+  2. Observability migration off Datadog onto Prometheus / OpenTelemetry / groundcover across
+     the fleet (ticket trees BHAR-738, BHAR-785, BHAR-811 created by me; the six OTel sub-tasks
+     of BHAR-689 implemented; Mar - Jul 2026), including the director-level proposal email and the
+     groundcover dashboard spec (page 4723081219).
+  3. Zero-Downtime Deployment standard rolled out to 12 Bharat EKS services (BHAR-865,
+     sub-tasks BHAR-866..877; Jul - Sep 2026): graceful shutdown, probe split, drain, PDB,
+     topology spread, HPA, Facets config - I created the ticket tree and implemented every service.
+  4. Secure-SDLC compliance: CVE/SCA/secret-scan gates cleared in ~20 repos; credential and PII
+     leaks removed from production logs; customer data migration out of Singapore buckets driven
+     (RBI data-residency finding; BHAR-934 UAT bucket move in progress - vas, cs and wb-ui repointed, 3 apps and 6 DevOps items left; BHAR-962 prod write fix in QA).
+
+A new product, built end to end [V]
+  - DCB Savings Jar (GO-39349/GO-39350): goal-based savings backed by bank liens. I owned the
+    backend from PRD review (Jun 2026) through DB/API design, a ~7.4k-line NestJS module with
+    ~9.8k lines of tests, the BFF, bank-connector changes, infra requests, UAT bug triage with QA,
+    and the port into the dcb-master monorepo. Lien model re-designed twice on bank answers.
+    Status: backend task GO-39350 "Ready for QA - Prod" since 11 Aug; story GO-39349 in
+    Product/Design Review; release scheduled 20 Oct 2026 (fix version 3.93.0).
+
+Production ownership [V]
+  - 26 production issues investigated and resolved or mitigated (7 strongly evidenced,
+    13 medium, 6 weak), including a P0 corporate-portal defect (employee download failing for a ~3,700-employee corporate) fixed in ~6 hours (BHAR-649),
+    a service silently undeployed for 8.5 months (BHAR-713), the weir OOM restart loop
+    (RCA on Confluence 4690018318), stranded inward remittances and refunds (BHAR-907 (re-filed from BHAR-903)),
+    the device-binding 429 loop (BHAR-967, RCA in 63 minutes; fix merged to trunk, in UAT). Separately root-caused and filed, not yet fixed: the 95k-event replay (BHAR-971, PRs open).
+  - 57 InfoSec exception requests handled (filed via the InfoSec intake, assigned to me, 55 of them with
+    a written justification) to get production fixes through the gates; 17 approved as emergencies.
+
+Technical judgement and initiative [V]
+  - Found and fixed live security defects not previously ticketed by anyone: an auth bypass via a client-
+    supplied header in weir, a fail-open mPIN check in bharat-vas, plaintext credential headers
+    at ~11,400 log lines/hour (commit-body figure; 9,283/h in the 12 Aug live sample), secrets and JWTs at INFO in customer-service and transaction; raw-JWT and Aadhaar masking in the shared bank clients is in review (utils PR #226, open).
+  - 16 tech-debt tickets filed with measured production evidence (BHAR-896..971 series),
+    all under the Bharat tech-debt epic, each with root cause and proposed fix.
+  - 13 test back-fill PRs covering 10 previously untested shipped tickets (3 of them other
+    developers' changes); unified-connectivity-services had zero tests and now has a suite on
+    master; nsdl-pb-customer-service's first unit tests are on its open Boot 4 PR #92.
+
+What SDE2 looks like on Niyo's rubric and where I stand (section 8 has the full mapping)
+  Strong : System design/architecture, End-to-end ownership, Tech-debt reduction, Incident
+           management, Production monitoring, Proactive risk identification, Documentation,
+           Cross-team interaction, Tool utilisation, Value delivered (perf/cost), Long-term planning.
+  Medium : Feature delivery (Jar not yet in prod), Test coverage (uplift strong, % not measured),
+           Code reviews (self-review gate + reviewer coordination; peer review of others thin in data).
+  Needs your input: Mentorship instances, stand-up leadership, business numbers for impact.
+
+Ask: promotion to SDE 2 with a hike reflecting (a) fleet-level ownership of 12+ production
+services, (b) a new regulated product backend built to UAT and release-scheduled, (c) demonstrated incident ownership
+with RCAs and preventive follow-ups, (d) a sustained >1,300-commit, 217-PR, 236-ticket year.
+
+================================================================================
+2. HEADLINE METRICS
+================================================================================
+
+All numbers [V] unless marked. Window 2025-10-01 .. 2026-10-07. "Default branch" = the
+repo's main/master (or its effective trunk where noted). Author matched by exact email.
+
+  Metric                                                   Value      Basis
+  -------------------------------------------------------- ---------- -------------------------------
+  Repositories with commits by me                          25         git, all refs
+  Repositories first touched in this window                9          first commit date per repo
+  Commits on default branches (non-merge)                  1,359      sum of 25 repo investigations
+  + commits on effective trunks / release-pending branches ~259       leap-auth 29, bedrock-iam 19,
+                                                                      Jar: onboarding 151, bff 27,
+                                                                      dcb-master 33
+  Commits across all refs (non-merge)                      2,355      includes cherry-pick duplicates
+  Unique commit subjects                                   1,933      dedup across branches
+  Previous-year default-branch commits (Oct24-Sep25)       1,174      same method, same repos
+  Year-on-year growth, default branches                    +16%       1,174 -> 1,359 (+38% incl. trunks)
+  Pull requests authored and merged                        217        Bitbucket author = me
+  Pull requests authored, open at window end                39        36 raised in window; incl. Jar #681/#755/#316/#555
+  Lines changed on default branches (raw shortstat)        +206k / -174k   lockfile-heavy in weir/vas [I]
+  Jira issues resolved (assignee was me)                   236        3 pages, isLast
+    of which currently assigned to me                      165
+    of which InfoSec exception requests (prod release gate) 57        17 Emergency Approved
+    of which DevOps board requests resolved (31 raised by me) 33
+  Jira tickets filed by me                                 171        90 Task, 49 Sub-task, 28 ICR, 4 other
+    tech-debt labelled, with measured evidence             16         all under BHAR-349
+    change requests (ICR Major/Standard/Emergency, DBCR)   30
+  Open / planned items assigned to me (real work queue)    26         22 BHAR + 1 GO + 3 legacy NMB; 5 blocked
+  Bugs resolved (type Bug / Production Issue)              21         median 33 d (QA batch-closed);
+                                                                      Production Issues 0.27 d, 1.17 d
+  Production issues investigated and resolved/mitigated    26         section 5 (7 strong/13 med/6 weak)
+  RCAs written                                             4+         Confluence weir OOM; Jira BHAR-963,
+                                                                      BHAR-912..917, BHAR-971/910/929
+  Confluence pages created                                 9          + 4 existing pages last-edited by me
+  OpenAPI operations documented                            496        3 SME API spec pages (Jul 2026)
+  Services onboarded to ZDD standard                       12         BHAR-866..877
+  Services migrated Datadog -> Prometheus/groundcover      9+         BHAR-738/785/811 sub-tasks
+  Repos taken through Secure-SDLC gates (CVE/SCA/secrets)  ~20        per-repo reports
+  Test files touched on default branches                   ~250       transaction 43, weir 37, cs 37, sme 31,
+                                                                      vas 29 ... (~130 newly added)
+  Claude Code sessions (Sep 8 - Oct 7 2026)                127        61 PRs raised in the period (28 from
+                                                                      recorded sessions), 12 Jira tickets created
+
+Per-repository summary (default-branch commits in window | all refs | prev-year | PRs merged | first commit by me)
+
+  customer-service                 208 | 307 | 189 | 35 | 2024-07-31
+  sme-service                      192 | 252 |  65 | 27 | 2023-03-15
+  bharat-vas                       149 | 288 | 101 | 25 | 2023-10-16
+  weir                             139 | 188 |  83 | 29 | 2023-10-17
+  transaction                      128 | 171 |  80 | 30 | 2024-09-19
+  inventory-manager                106 | 109 |  79 |  6 | 2024-07-15
+  bharat-agent-onboarding          102 | 122 | 354 |  7 | 2024-10-29   (prev year = build-out year)
+  niyo-nsdl-pb-customer-service     97 | 105 |  45 | 16 | 2024-06-19
+  unified-connectivity-services     65 | 105 |  29 | 10 | 2025-08-05   (repo had 0 tests before)
+  ledger-service                    46 |  60 | 109 |  7 | 2024-09-16   (prev year = Boot 3 upgrade)
+  nsdl-pb-customer-service          41 |  66 |  23 |  5 | 2025-02-27
+  utils (shared bank-client libs)   36 |  89 |  17 |  6 | 2024-08-20
+  civic-data-hub                    23 |  24 |   0 |  3 | 2025-11-11   NEW
+  dcb-connector                     15 |  15 |   0 |  3 | 2026-07-01   NEW
+  niyo-nsdl-pb-lambda               11 |  11 |   0 |  1 | 2025-12-23   NEW
+  s3-config-deployer                 1 |   2 |   0 |  2 | 2026-01-21   NEW
+  dcb-opb-onboarding (Savings Jar)   0 | 301 |   0 |  0 | 2026-06-17   NEW; 151 distinct commits on
+                                                                        pre-development/UAT, 2 PRs open
+  dcb-opb-bff (Savings Jar BFF)      0 |  27 |   0 |  0 | 2026-06-23   NEW; PR #316 open
+  dcb-master (Jar monorepo port)     0 |  33 |   0 |  0 | 2026-09-30   NEW; PR #555 open
+  leap-auth-service                  0 |  40 |   0 |  3 | 2026-08-19   NEW; 29 on trunk master-bharat-facets
+  bedrock-iam                        0 |  19 |   0 |  2 | 2024-08-20   19 on trunk prod-BHAR-654-bharat-facets
+  support-service                    0 |   3 |   0 |  0 | 2025-11-10   NEW; SDLC branch unmerged
+  nsdl-pb-cron-lambda                0 |   4 |   0 |  0 | 2024-07-08   PR #10 open since Oct 2025
+  pdf-convertor                      0 |  13 |   0 |  0 | 2024-04-12   Facets attempt, branch only
+  lambda-java                        0 |   1 |   0 |  0 | 2025-08-08   legacy module removal, branch only
+
+================================================================================
+3. TIMELINE, MONTH BY MONTH (Oct 2025 - Oct 2026)
+================================================================================
+Jira "resolved" counts are issues where I was assignee (236 total). Commit counts are
+default-branch commits across all repos for that month [V]. Evidence density: Oct 2025 -
+Apr 2026 rests on git + Jira + Confluence; May 2026 onward also has prompt/session logs.
+
+Oct 2025  (Jira resolved: 2)
+  - Facets migration kick-off for NSDL and agent-onboarding services: readiness/liveness fixed
+    by separating the metrics port 8081 (BHAR-566, commit 0fa2a0b 2025-10-01), ASM/EventBridge/SQS
+    config refactor for Facets (BHAR-575, 850aa2f/ac5f1cb 2025-10-03) [V].
+  - bharat-vas Facets deployment branch started (prod-BHAR-569-facets-deployment, 106 commits
+    Oct 2025 - Jan 2026; abandoned, PR #482 still open) [V].
+  - Yes Bank client credentials rotated in SME and TXN (BHAR-578, resolved 2025-10-14) [V].
+  - S2S callback setup for the NSDL bank in the Lambda service, with secret-scan and Trivy fixes
+    (BHAR-579, 5 commits; ticket still in QA) [V].
+  - SDLC clean-up branches for nsdl-pb-cron-lambda (PR #10, Oct) and support-service (PR #16, Nov);
+    both still open [V].
+
+Nov 2025  (Jira resolved: 20)
+  - Long-codes domain change and API-key whitelisting (BHAR-580); EOL services to latest LTS
+    (BHAR-429) [V].
+  - Virtual-account wallet info API in transaction (BHAR-597, c3c719a9e/a72f87742) [V].
+  - YBL account-statement rework begins in bharat-vas: audit fixes (YES Bank footer address,
+    phone masking) BHAR-588/593, PR #484 [V].
+  - First commits in civic-data-hub: pincode lat/long + paged list (BHAR-585, PR #7, 2025-11-11) [V].
+  - Production: SMS-fee levy collect requests failing for ~2 months - requestId format fixed
+    (IS-5412/5413 emergency exceptions 2025-11-24) [V].
+  - 15 InfoSec exception requests cleared to ship Facets-migration and production fixes [V].
+
+Dec 2025  (Jira resolved: 25)
+  - Registration-fee collection API exposed from customer-service (BHAR-600) [V]; fee for
+    Sep-Nov not collected due to a production bug, fixed and shipped under IS-5424/5425 [V].
+  - Statement narrations from Levy collect-requests (BHAR-592, c546f57d, PR #485..#487) [V].
+  - NSDL: internal customer-sync API built after onboarding events were published but not
+    consumed (BHAR-615, 2025-12-24..26; BHAR-620 flag + compound index 2026-01-07) [V].
+  - DELETE -> POST method change across services for security findings (BHAR-608) [V].
+  - niyo-nsdl-pb-lambda brought through SDLC gates (first commits 2025-12-23, BHAR-566/629) [V].
+  - Production: Cognito developer-identity token calls denied by SCP (NDT-50), escalated and fixed [V].
+
+Jan 2026  (Jira resolved: 31)
+  - Confluence: "Facets Migration for Niyo-Bharat" + two per-service migration pages
+    (4446978057, 4447928330, 4448944147; 2026-01-16) [V].
+  - NSDL Lambda: all sensitive secrets to AWS Secrets Manager, Sonar/Trivy/OSV, pipeline runner
+    image (BHAR-629, 2026-01-16..20) [V]; BC-registration error-handling overhaul begins (BHAR-635) [V].
+  - inventory-manager moved to BH2 domains + Secrets Manager + beta deploy (BHAR-636, 12 commits, PR #55) [V].
+  - E2EE public-key entries registered for Bharat bh2 in s3-config-deployer (PRs #17/#18,
+    2026-01-21) [V].
+  - PRODUCTION P0: SME corporate employee download failing for a ~3,700-employee corporate
+    (BHAR-649, Production Issue). Fix merged 5h48m after filing, Jira closed 6h27m [V].
+  - 12 NDT DevOps requests closed in January for the cut-over (network, Kubernetes, pipeline) [V].
+
+Feb 2026  (Jira resolved: 12)
+  - Facets cut-over of sme-service into x2-core (customer-service got domain/IMS-s2s changes but stays on the legacy cluster): 7 ICR production change
+    records opened 02-24..26; post-cut-over fixes through 03-19 (IMS s2s calls, permissions,
+    path matcher, "missing endpoints") [V].
+  - inventory-manager auth rewrite for Facets: JWT-Visionary + S2S filter chain, 19 new files
+    (BHAR-574, 2026-01-27..03-05) [V].
+  - pdf-convertor: Lambda -> containerised Express/TS for Facets (branch, 13 commits) [V].
+  - Took over three API spec pages (IMS Swagger v18, S2S Swagger, SME Swagger) as last editor [V].
+
+Mar 2026  (Jira resolved: 28)
+  - Bharat domain change across all services (BHAR-679, 5 sub-tasks, Done 2026-03-26) [V].
+  - Graviton/Facets migration parent closed (BHAR-566, Done 2026-03-31) [V]; sme-service configs
+    and secrets externalised to Facets (BHAR-573: 9607af5eb 02-25, eb87bea49 03-03); agent-onboarding
+    configs moved to Facets (BHAR-574, 0628c6b 03-10) [V].
+  - inventory-manager Kafka workers re-enabled in production after the cut-over (commits 072cae95/864c6043, 02-23..27, tagged BHAR-665 - a reused key; the IMS Facets ticket is BHAR-574) [V].
+  - bharat-vas SDLC hardening: x-api-key on auth/IAM endpoints, secrets to k8s, mocked data removed
+    (BHAR-663) [V].
+  - 7 UAT IMS defects (BHAR-664..674) resolved [V].
+
+Apr 2026  (Jira resolved: 33, the busiest month)
+  - OpenTelemetry auto-instrumentation across Bharat services (BHAR-689, 6 sub-tasks, Done 04-03) [V].
+  - bharat-vas AWS SDK v2 -> v3 migration (BHAR-663, PRs #494/#495, 04-07; #496 follow-up) [V].
+  - PRODUCTION: NSDL PB Lambda found undeployed since 2025-07-22 despite merged PRs (BHAR-713,
+    High); Trivy/Sonar cleared and redeployed within 28h [V].
+  - PRODUCTION: weir 503s and restarts from a Cognito call in the request path - call removed
+    (195ad3fb), HTTP pooling added in the same PR #216 (13a96585), 04-14/15 [V].
+  - Error/5xx/p95/p99 sweep across sme, vas, cs, txn (BHAR-721/707/718/719) [V].
+  - SMS templates failing at volume: TRAI quiet-hours window, DLT template fixes (BHAR-729/730/731) [V].
+  - Prometheus scraping + Datadog removal sub-tasks start (BHAR-738, 9 sub-tasks) [V].
+
+May 2026  (Jira resolved: 18)
+  - JVM/Prometheus metrics scraping enabled fleet-wide (BHAR-738 Done 05-05); custom metrics via
+    Prometheus and Datadog removed (BHAR-785/786/787/788, Done 05-19); migration email to directors
+    and tech team 05-14 [V/I].
+  - PRODUCTION: weir OOM restart every ~75 min - 5 root causes, fixed (BHAR-783, PR #223, 05-14),
+    RCA on Confluence 4690018318 (05-15) [V].
+  - HPA and resource tuning for vas, weir, ledger (BHAR-774/775/776; PR #222 weir, #500/#501 vas) [V].
+  - Agent-invite edit API (BHAR-756/757, PR #104) [V]. Mongo 7->8 compatibility assessments for 4 repos [V].
+  - YSE (Yes Bank card host) decommission fallout: bypass flag for account-status changes
+    (BHAR-806, PR #272, utils #221/#222) [V].
+  - SME refresh-token API `POST /sme/app/auth/v1/jwt/refresh` (PR #748) [V].
+
+Jun 2026  (Jira resolved: 14)
+  - DCB Savings Jar: PRD review, Mongo and API design (06-08..16); self-assigned BE task GO-39350
+    and created 5 sub-tasks GO-48034..48038 (06-17); first commit same day; all 5 sub-tasks Done
+    07-08 [V]. Infra spec NDT-622 (SQS + 3 EventBridge rules) approved and executed [V].
+  - Observability dashboard spec for Mongo/MySQL/Redis slow queries (Confluence 4723081219, 06-02) [V].
+  - PRODUCTION: Mongo queries > 200 ms across Bharat services - N+1 in `segmentusers` removed, compound
+    indexes, eager-count fix (BHAR-823; PRs vas #504, nsdl #101, ims #59 read-concern with the index/lazy-count fix in #60 open;
+    NDT-565 prod indexes) [V].
+  - PRODUCTION: YBL inactive-refund blocked by decommissioned YSE APIs (BHAR-822); fix merged 37 min
+    after the ticket [V].
+  - dcb-opb-bff Jar BFF started (06-23); dcb-connector lien API extensions (07-01..03, PR #103) [V].
+  - CKYC search/status integration with Yes Bank begins (BHAR-829, UCS PR #75) [V].
+
+Jul 2026  (Jira resolved: 17)
+  - Savings Jar: bank-driven lien-model redesign (per-jar -> one pot -> per-jar, 07-09/13/22),
+    money-op executor rebuilt on version-CAS, idempotency, Rs.500 minimum rule, coin milestones [V].
+  - Minor-customer onboarding with guardian details (BHAR-834, customer-service) [V].
+  - SME: WB payouts-report upload 500 fixed (BHAR-837); JWT-Visionary auth migration 403s resolved [V].
+  - Money-movement control: block inward/payout/vendor transactions for ~350 dormant corporate
+    wallets (BHAR-852, d981290c5/2c269e0f2, 07-24) [V].
+  - Groundcover dashboards for all Bharat services (BHAR-811, 9 sub-tasks, Done 07-23) [V].
+  - ZDD programme started from the director's mail (07-23): gap plan, BHAR-865 ticket tree with 12
+    sub-tasks created and self-assigned (07-29) [V]. OpenAPI specs for SME (496 ops) published 07-22 [V].
+  - NSDL worker memory pressure (95%) mitigated with JVM flags and 2Gi limit (07-20) [V].
+
+Aug 2026  (Jira resolved: 13)
+  - Rs.499 card variant across customer-service, UCS, utils, ucs-client (BHAR-849, PR #284, UCS #76) [V].
+  - Transaction-reversal SMS feature (BHAR-861) and three production defects found in prod logs while
+    chasing one customer (311bcc7e6, PR #296) [V].
+  - PRODUCTION: inward remittances stuck IN_PROGRESS and refunds stranded - force-retry and status
+    APIs, dead sweep fixed, retry ladder fixed (BHAR-907 (re-filed from BHAR-903), PRs #300/#301, 08-14..17) [V].
+  - PRODUCTION: SME users with spaces in mobile number locked out (BHAR-879, 19h to prod-verified) [V].
+  - Credentials found in central logs at INFO (clsa_key/secret, Mongo password, bank clientSecret)
+    and removed (transaction, 08-17) [V]. Auth bypass via client `user` header and plaintext
+    credential headers (~11,400 lines/h) fixed in weir (8e144ec0, d74f465b, 08-13) [V].
+  - ZDD merged for customer-service, transaction, agent-onboarding, UCS, ledger, nsdl, leap-auth
+    (PRs cs #282, txn #299/#302, bao #106, ucs #77/#78, ledger #136/#137, nsdl #102/#103, auth #12,
+    sme #767, ims #63) [V].
+  - Savings Jar handed to QA (08-07): 27 QA tickets filed 08-04, 3 rejected with product reasoning,
+    story moved to UAT 08-10 [V]. Tech-debt tickets BHAR-898/899/900/910 filed with evidence [V].
+  - Maven Central 429 mirror/cache fix applied across 8-11 repos [V/I].
+
+Sep 2026  (Jira resolved: 20)
+  - ZDD completed: PDB, topology spread, HPA parity for weir (#226), vas (#505), ims (#64),
+    customer-service (#286), bedrock-iam (#47); parent BHAR-865 Done 2026-09-28 [V].
+  - Secure-SDLC sweeps: CVE/SCA/gitleaks fixes across ~20 repos; dead-code removal in bharat-vas
+    (10 features, 281 files, ~28.9k deletions, routes 73 -> 46, PR #506 open) [V]; test back-fill day 09-21: 13 PRs covering 10
+    shipped tickets in 4 repos [V].
+  - Data residency: UAT customer buckets being moved out of the prod account to Mumbai (BHAR-934, DEV IN PROGRESS; vas #512
+    merged 09-28); customer KYC assets found still written to a Singapore bucket (BHAR-962) [V].
+  - Yes Bank prepaid audit closures: customer-care contacts in 12 FAQ locales, support email (33
+    occurrences), add-payee OTP under YES Bank header (BHAR-942/944, resolved same day 09-24) [V].
+  - SIM-binding proxy endpoints built (BHAR-935, weir #232, cs #288), then closed Won't Do on 23 Sep
+    when device binding superseded it; OTP verify contract fixed and recipient-binding gap filed
+    (BHAR-932/933) [V].
+  - PRODUCTION: refresh-token 429 loop from stale device-binding cache (BHAR-967 (RCA on BHAR-963)): RCA 63 min after
+    report, fixes in leap-auth #14 and weir #239 [V]. YSE host unreachable - hostless settlement path
+    (BHAR-937, cs #287, txn #304) [V].
+  - Shared-client log hygiene: raw JWT, Aadhaar (11 sites), CVV, partner secrets masked (utils, 09-29) [V].
+  - Savings Jar: ~150 commits cherry-picked onto master-based branch, SDLC fixes, PR #755; port to
+    dcb-master monorepo started 09-30 [V].
+
+Oct 2026 (to 7 Oct)  (Jira resolved: 3)
+  - PRODUCTION: NSDL weekly mark-for-sync replayed ~95,598 account-created events; 99.6% of ERROR lines
+    in 24h; fix: date filter, idempotent consumer, 5 Micrometer counters (BHAR-971; nsdl PR #92 with the Boot 4
+    changes and bao #108, both open; #91 declined in favour of #92) [V].
+  - Spring Boot 4.x / Java 25 migrations started on branches (nsdl Lambda 4.1.1 PR #92, transaction
+    4.0.8, agent-onboarding) [V].
+  - Manual SOR transaction endpoint for a YBL MasterCard reconciliation posting the bank requested;
+    beta SOR signing key aligned with prod (NDT-826, 10-07) [V].
+  - Savings Jar monorepo port code-complete (dcb-master PR #555; 1,464 + 626 + 1,183 tests reported,
+    SIT 21/21, k6 ~95-100 req/s per pod) [V/I - counts from session logs].
+
+================================================================================
+4. MAJOR INITIATIVES
+================================================================================
+Each initiative: scope, my role, dates, evidence, outcome, and the SDE2 KPIs it evidences
+(numbered per section 8).
+
+--------------------------------------------------------------------------------
+4.1 Bharat platform migration to Facets / EKS in the x2-core AWS account
+--------------------------------------------------------------------------------
+Scope  Move the Niyo Bharat fleet (Yes Bank + NSDL programmes) from the legacy niyopay account
+       and raw Kubernetes manifests onto Facets-managed EKS (Graviton) in x2-core: new CI/CD,
+       secrets to AWS Secrets Manager / k8s secrets, new domains, VPC endpoints, per-service auth
+       changes. Epic context: BHAR-349; parents BHAR-566 (Graviton/Facets, Done 2026-03-31),
+       BHAR-679 (domain change, Done 2026-03-26), per-service tickets BHAR-573/574/575/568/569/
+       572/592/636/665. [V]
+Role   Migrated 4 services (agent-onboarding, niyo-nsdl-pb-customer-service, inventory-manager, sme-service) and did pipeline/config/secret work on 7 more; author of the migration documentation; raised the
+       DevOps/network/Kubernetes requests (26 NDT tickets Dec 2025 - Mar 2026, 25 of them High
+       priority) and the production change records (7 ICR records 02-24..26). [V]
+Dates  Oct 2025 - Mar 2026 (cut-over Feb 24 - Mar 19 2026). [V]
+Numbers [V]
+  - Services migrated by me onto Facets/EKS: bharat-agent-onboarding (BHAR-575 PR #97, 62 commits;
+    BHAR-574 PR #101 config externalisation), niyo-nsdl-pb-customer-service API + worker (BHAR-566, PR #82: 64 commits, 73 files,
+    +1,641/-2,827), inventory-manager (BHAR-574/636, ~80 commits, PR #57 touching 122 files; auth
+    rewrite 19 new files / 1,400+ lines), sme-service api + worker (BHAR-573/574/578: Dockerfile/
+    compose/skaffold/.kube removed, configs externalised); ZDD, OIDC-pipeline and Facets-config work on leap-auth and bedrock-iam, which other engineers had already moved to Facets (Aug-Sep 2026); plus pipeline/config/secret externalisation on customer-service
+    (BHAR-573/574), ledger-service (BHAR-572, Facets branch unmerged), bharat-vas (106-commit Facets
+    branch, superseded), niyo-nsdl-pb-lambda (BHAR-566, re-pointed to the Bharat S2S gateway) and the
+    nsdl Lambda (BHAR-629 secrets to ASM).
+  - Live state on 2026-10-08 (devops + groundcover, [V]): the Facets cluster PROD-BHARAT-X2
+    (prod-x2-core account, EKS 1.35, created 2025-12-09, 3 x t4g.xlarge Graviton/arm64 nodes) runs 9
+    Bharat app deployments / 13 desired pods (sme-api 4, sme-worker 2, iam-service, niyo-nsdl-cs-api,
+    niyo-nsdl-cs-worker, agent-onboarding, auth-service, inventory-service, bharat-ssl); the legacy
+    PROD-NIYOPAY cluster (EKS 1.34, x86) still runs customer-service (3), cs-worker, weir, bharat-vas
+    and bharat-vas-worker (2). So 9 of 14 active Bharat app deployments (64%) and 13 of 21 desired
+    pods (62%) are on Facets, counting the Bharat-named namespaces only (transaction, ledger and UCS also still run on the legacy cluster in prod-platform, section 5a); customer-service, weir, bharat-vas, transaction, ledger and UCS remain to be moved. 8 of 10 nodes
+    across the three Facets clusters are arm64; 0 of 3 on the legacy cluster.
+  - Legacy artefacts deleted during and after the migration: `.kube/*.yml`, gitlab-ci, skaffold,
+    per-env application-*.yml (e.g. agent-onboarding 0628c6b -303 lines, Mar 2026; ims 5265927a
+    -502 lines and sme 099a43440 -726 lines in the Apr 2026 follow-ups).
+  - Multi-arch Jib builds (amd64 + arm64) for Graviton; Bitbucket Pipelines with OIDC roles
+    replacing static AWS keys (later extended to utils, UCS, leap-auth, bedrock-iam).
+  - Dependency uplifts recorded on Confluence: Spring Boot 3.5.6 -> 3.5.8, Lombok 1.18.34 -> 1.18.42,
+    Commons IO 2.14.0 -> 2.20.0 (agent-onboarding page).
+  - 34 InfoSec exception requests cleared Nov-Dec 2025 to deploy migration builds through
+    Sonar/GitSecret gates while the branch findings were being cleared.
+Evidence  Confluence 4446978057 (parent), 4447928330 (agent-onboarding), 4448944147 (NSDL);
+          commits 0fa2a0b, 850aa2f, ac5f1cb, 0628c6b, 5265927a, 099a43440; Jira BHAR-566/
+          679/573/574/575/636; ICR change records; NDT-126/137/147/148/173/183. [V]
+Outcome   The migrated services deploy only through Facets in x2-core (UAT + prod), secrets out of git, one deploy
+          path (Facets) per service; the Confluence parent page is the team's reference for cluster
+          names and hostnames. Post-cut-over defects were fixed by me within the same month. [V]
+          Cost/downtime numbers were not recorded on the pages [NEEDS INPUT if known].
+KPIs      1 System design, 6 Tech-debt reduction, 7 Documentation, 8 End-to-end ownership,
+          15 Cross-team (DevOps/InfoSec), 19 Tool utilisation, 21 Value delivered.
+
+--------------------------------------------------------------------------------
+4.2 Observability migration: Datadog -> Prometheus / OpenTelemetry / groundcover
+--------------------------------------------------------------------------------
+Scope  Remove Datadog (and New Relic / Graylog remnants) from the Bharat fleet; expose Micrometer/
+       Prometheus metrics; OTel auto-instrumentation; build groundcover dashboards; specify a
+       database slow-query dashboard. Parents: BHAR-689 (OTel, 6 sub-tasks, Done 2026-04-03),
+       BHAR-738 (JVM/Prometheus scraping, 9 sub-tasks, Done 2026-05-05), BHAR-785 (custom metrics
+       via Prometheus + remove Datadog, 3 sub-tasks, Done 2026-05-19), BHAR-811 (groundcover
+       dashboards for all Bharat services, 9 sub-tasks, Done 2026-07-23). [V]
+Role   Created the sub-task trees (BHAR-738: 10 sub-tasks, BHAR-811: 10 reported by me), implemented
+       in Java and Node services, wrote the proposal email to the directors and tech team (05-14) and
+       the dashboard specification. [V]
+Numbers [V]
+  - Services instrumented: customer-service, transaction (fd22904d2: new `metric` package, 38 files,
+    +320/-424), weir (cc4930e6: tracer/ddMetrics deleted, metricsService added), bharat-vas (7c68f46f:
+    32 files, +379/-640, metric call sites in 12 services rewritten), inventory-manager (5265927a),
+    ledger (9f9bf701 worker SecurityConfig for /actuator), UCS, civic-data-hub (BHAR-779), sme-service,
+    niyo-nsdl-pb-customer-service (BHAR-741).
+  - OTel annotations on every manifest per service (a92ec059 vas 6 files, d78b86556 txn 6, eb97a027
+    ucs 3).
+  - Dashboard spec: 12 panel definitions (6 gcQL trace panels incl. Mongo p95 by workload/collection/
+    operation, MySQL p95 by query fingerprint, Redis p95, Mongo slow > 1 s hit-list; 6 PromQL panels
+    from Micrometer Mongo driver metrics incl. pool wait-queue). Confluence 4723081219.
+  - Follow-on: HPA/resource tuning BHAR-774/775/776 closed 05-19 ("no issues remain" - reviewer).
+Evidence  Jira BHAR-689/696..701, BHAR-738/739..748, BHAR-785/786/787/788, BHAR-811/812..821,
+          BHAR-779/780; Confluence 4723081219 and contribution to 4679204866 ("Java Custom Metrics to
+          groundcover via Prometheus"); commit SHAs above. [V]
+Outcome   Datadog agents removed from Bharat workloads; metrics and traces in groundcover; the slow-
+          query dashboard spec was written the same day the BHAR-823 query/index fixes began
+          (section 4.5).
+          Licence saving from Datadog removal: [NEEDS INPUT - finance figure].
+KPIs      1 System design, 10 Production monitoring, 19 Tool utilisation, 21 Value delivered
+          (cost/resource optimisation), 7 Documentation.
+
+--------------------------------------------------------------------------------
+4.3 Zero-Downtime Deployment (ZDD) standard across 12 Bharat EKS services
+--------------------------------------------------------------------------------
+Scope  Director mandate (2026-07-23) and the Confluence "Zero-Downtime Deployments Standard for AWS
+       EKS" (page 4524146697): every service needs graceful shutdown on SIGTERM, split readiness/
+       liveness (+ startup) probes, a drain window, preStop hooks, rolling-update settings, a
+       PodDisruptionBudget, topology spread, HPA, and the Facets equivalents. Non-compliant services
+       risked being blocked from production deploys. [V]
+Role   Turned the mandate into a gap plan and a 7-task tracker, created parent BHAR-865 with 12
+       sub-tasks (BHAR-866..877) on 2026-07-29 and assigned them to myself, implemented all 12,
+       raised a correction on the org standard itself (footer comment with measured phase numbers on
+       `@PreDestroy` vs `ContextClosedEvent` shutdown ordering, offering to draft the edit; Aug 2026),
+       and captured Facets pitfalls
+       (snake_case keys, fixed failureThreshold=10, PDB location) into repo docs for other
+       developers. Parent Done 2026-09-28. [V]
+Numbers [V]
+  - 12 services: customer-service (BHAR-866, 42 master commits), weir (867, PR #226),
+    bharat-vas (868, PR #505), UCS (869, PRs #77/#78, 32 commits), ledger (870, PRs #136/#137),
+    transaction (871, PRs #299/#302, 30 commits, 24 review items resolved across the two PRs),
+    agent-onboarding (872, PR #106, 13 new tests), niyo-nsdl-pb-customer-service (873, PRs #102/#103),
+    bedrock-iam (874, PR #47, 20 new tests), leap-auth (875, PR #12; readiness detection 600 s -> 20 s
+    UAT-verified), inventory-manager (876, 25 commits, PRs #63/#64), sme-service (877, PR #767).
+  - Application-side: SmartLifecycle / drain packages with bounded Kafka and SQS consumer drain,
+    health-group split, in-JVM drain window; Node services: SIGTERM drain state, probe split.
+  - Cluster-side: PDB with maxUnavailable=1 (correct at 1 replica), topology spread with
+    pod-template-hash matchLabelKeys, HPA parity across uat/beta/prod, explicit kubectl pipelines.
+  - Verified in rendered pod specs, not Facets JSON (recorded pitfalls: camelCase keys silently
+    dropped on flavor=deployment; *_start_up_time: 0 not round-tripping).
+Evidence  Jira BHAR-865..877 (all Done by 2026-09-28); PRs listed above; Confluence comment on
+          page 4524146697; repo docs `aidlc-docs/ZDD-FACETS-CONFIG.md` (leap-auth), CLAUDE.md files. [V]
+Outcome   All 12 sub-tasks Done during the compliance-audit window (audit started first week of Aug 2026; parent Done 28 Sep); sme-api probe 503s
+          during drains diagnosed as by-design and zero client-facing 5xx from termination (Sep 2026)
+          [V from session evidence]. Live PDB/HPA state: see section 5a (live metrics) when available.
+KPIs      1 System design, 8 End-to-end ownership, 9 Proactive risk identification, 13 Long-term
+          planning, 7 Documentation, 15 Cross-team (DevOps, Facets), 17 Deadlines.
+
+--------------------------------------------------------------------------------
+4.4 DCB Savings Jar - a new product built end to end (in UAT, pre-release)
+--------------------------------------------------------------------------------
+Scope  Goal-based savings "jars" inside the DCB savings account: each jar is a bank lien on part of
+       the balance (interest continues on the full balance); goals, categories, reminders
+       (weekly/bi-monthly/monthly), add/remove money, edit, break; Niyo Coins rewards at creation /
+       50% / 100%; background jobs for reminders and missed instalments. PRD-CARDS-002 by the PM
+       (page 4718362635): DCB SA book Rs 820 Cr across ~441,978 holders, 1.5% p.a. CASA earnings
+       (~Rs 12.3 Cr/yr), Rs 100 Cr lien target 6 months post-launch. Epic GO-39348, story GO-39349,
+       backend task GO-39350. [V]
+Role   Backend owner. Self-assigned GO-39350 on 2026-06-17 and created the 5 backend sub-tasks
+       GO-48034..48038 (data layer, engines, LienApiService, JarService+Controller, scheduled jobs);
+       the team lead reassigned the parent story to me on 2026-06-25. Designed the
+       Mongo schema and APIs from the PRD (06-08..16), built the NestJS module, the BFF, the bank-
+       connector changes, wrote the infra specs (NDT-622 SQS + 3 EventBridge rules; NDT-698 UAT
+       parity), handed FE-facing API contracts and Postman collections, reviewed QA's 27 tickets,
+       moved the story to UAT (08-10), and ported the module into the dcb-master monorepo. [V]
+Dates  Design 2026-06-08; dev 06-17 -> 08-07 (BE), QA from 08-04; UAT 08-10; monorepo port 09-30 ->
+       10-08; release scheduled 20 Oct 2026 (fix version 3.93.0). The fix version moved 8 times
+       after I took the story: 4 during backend development (the initial 30 Jun due date was set
+       8 days after a from-scratch start) and 4 during product/design review. [V]
+Numbers [V]
+  - dcb-opb-onboarding: 151 distinct commits (301 across refs incl. cherry-picks), +33,893 / -14,263
+    lines excluding generated files; 7,406 production TypeScript lines in `src/modules/jar` +
+    `src/repositories/jar`; 9,820 spec lines (666 `it()` tests in the jar module, 833 across all spec files I touched;
+    mutation checks claimed in commit bodies, not re-run); 29 new spec files
+    + 5 modified; 2 PRs open (#681, #755).
+  - dcb-opb-bff: 14 new routes, OTP and idempotency gating, 30 tests in `jar.service.spec.ts`,
+    27 commits, PR #316 open.
+  - dcb-connector: lienCountry + backward-compatible newLien flag on Mark/Modify Lien, 3 spec files,
+    19 tests, PR #103 merged 2026-07-06.
+  - dcb-master monorepo port: 33 commits (09-30 -> 10-07), Kafka -> Redis-streams retry ladder, SSE
+    outbox, worker crons, OTP gate moved to controller; PR #555 open; commit messages report 1,464 +
+    626 + 1,183 tests passing, SIT 21/21, k6 load test ~95-100 req/s per pod [I - from logs].
+  - Bank-driven redesigns: lien model changed per-jar -> one pot per customer (07-13) -> per-jar
+    (07-22) on DCB's answers; money-op executor rebuilt twice (CAS-before-bank then bank-before-CAS,
+    first rebuild 95252b48 net -495 production lines); ER055 terminal handling; Rs.500 minimum balance rule from
+    product (8b2dafc2).
+  - Quality process [I - from my working files, not in Jira]: internal bug register with ~90 items
+    (P0/P1/P2, N1..N87, VQ, DT series), multi-agent adversarial audits (22/52/65/80 findings), "loop
+    until 0 bugs" rule. [V]: QA filed 27 tickets on 08-04 (18 FE, 6 backend, 3 to me); I rejected the
+    3 the next day with product-rule reasoning and redirected a product question to the PM; 24 of 27
+    now "Ready for QA - Prod".
+  - Infra: NDT-622 (2026-06-26, approved 07-01, prod rules 07-03) and NDT-698 (2026-08-05, fulfilled
+    same day in 5h43m) - full SQS/EventBridge/IAM specs authored by me, executed by DevOps.
+Evidence  Jira GO-39349/39350/48034..48038 changelogs; NDT-622/698; PRD 4718362635 (I am a listed
+          contributor; inline comment to the PM 2026-08-07 "As discussed, these needs [sic] to be removed -
+          30 days cleanup - 25 day reminder", corroborated by NDT-622 vs NDT-698 dropping the cleanup
+          cron); repo reports dcb-opb-onboarding / dcb-opb-bff / dcb-connector / dcb-master. [V]
+Stakeholder work  QA (27 bug tickets plus 1 story later closed, 3 rejections, hand-over 08-07) [V strong]; PM (PRD comment, product
+          answers: part-paid instalments 06-26, Rs.500 minimum 07-31) [V medium-strong]; DevOps
+          (NDT-622/698) [V strong]; FE engineer (contracts + Postman committed 06-17 and 06-25, FE
+          hand-off txt 07-31, UTC convention, 14 sequence diagrams 08-07; ~66 prompts about FE
+          coordination) [V medium - artefacts exist, chats not in scope]; DCB bank (lien model changed
+          twice on bank answers; "DCB confirmed modifyLien(->0) closes the lien"; UAT OTP failure
+          escalation with sanitised payloads 09-25) [I - commit bodies and prompts; bank
+          correspondence NEEDS INPUT]; design/business [NEEDS INPUT].
+Outcome   Backend complete; 5 BE sub-tasks Done 2026-07-08; BE task Ready for QA - Prod since
+          2026-08-11 (code on the `pre-development` branch, deployed to UAT); story awaiting product/
+          design review for the 20-Oct release. Not yet in production - state this plainly.
+KPIs      1 System design (schema, API, lien/CAS design), 4 Feature delivery (built, UAT), 5 Test
+          coverage (spec lines > prod lines), 8 End-to-end ownership, 12 Customer impact awareness,
+          15 Cross-team, 20 Customer-centric, 13 Long-term planning.
+
+--------------------------------------------------------------------------------
+4.5 Production reliability, incident response and RCAs
+--------------------------------------------------------------------------------
+Scope  Day-to-day production ownership of the Bharat fleet: detection from logs/traces (groundcover
+       appears in 108 of my prompts May-Oct 2026), fixes shipped through the InfoSec exception
+       process when urgent, RCAs written, preventive follow-ups filed. Full dated table in section 5
+       (26 incidents: 7 strong, 13 medium, 6 weak evidence). [V]
+Numbers [V]
+  - 2 Jira "Production Issue" tickets resolved: BHAR-649 in 0.27 d (~6.5 h), BHAR-713 in 1.17 d.
+  - Fastest fixes: BHAR-649 prod fix merged 5h48m after filing (P0, ~3,700-employee corporate
+    download); BHAR-822 merged 37 min after the ticket (customer could not transfer remaining
+    balance); BHAR-879 prod-verified in 19h11m; BHAR-963 RCA posted 63 min after the report, fix
+    merged to the Bharat trunk within 24 h.
+  - weir OOM (BHAR-783): restart every ~75 min against a 3Gi limit; 5 root causes found (axios
+    instance per request - "hundreds/minute" -> 1; cls-hooked/async-local-storage leaks; no V8 heap
+    cap -> 2048 MB; un-awaited Redis callbacks; heap-snapshot threshold). 42 files changed in
+    50d85ac8 (PR #223). RCA page 4690018318 (3 versions, 2 screenshots).
+    Live after-state (groundcover, measured 2026-10-08, full 91-day retention window 2026-07-09 ->
+    10-08): 0 container restarts (91 of 91 daily points = 0, 14 pods), 0 OOM events, peak working-set
+    241 MiB = 7.9% of the 3 GiB limit, peak V8 heap 114.5 MiB = 5.6% of the 2048 MiB cap,
+    NODE_OPTIONS=--max-old-space-size=2048 in the live spec; HPA (min 1 / max 3) never requested a
+    second replica, peak CPU 32% of request. One pod ran 66.1 days without a restart from
+    2026-05-18 (3 days after the RCA) to 07-23. Pre-fix restart counts are beyond retention. [V]
+  - BHAR-971: weekly mark-for-sync replayed ~95,598 `customer.account.created` events (27-29 Sep);
+    2,000-3,300 agents marked ACTIVE per replay day vs ~235 normally; 21,886 of 21,978 ERROR lines in
+    24 h (99.6%); fix adds a date filter (sync window 7 -> 30 d, nsdl PR #92 open; #91 declined in its favour), an idempotent
+    consumer (bao PR #108 open) and 5 Micrometer counters (21f250b, same branch).
+  - BHAR-967 (RCA on BHAR-963): refresh-token 429 forever after device-limit eviction + re-bind (stale Redis
+    ARCHIVED key); >= 5 distinct customers in ~27 h of sampled prod logs; weir access log did not
+    record proxied status (fixed in #239 with 2 tests).
+  - BHAR-907 (re-filed from BHAR-903): inward credits stranded IN_PROGRESS and refunds in REFUND_IN_PROCESS; the stuck-
+    inward sweep had thrown on every row since 2023 and a reset let retries never climb; force-retry,
+    recheck-status and bulk status APIs added (PRs #300/#301), replacing hand-run Mongo edits.
+  - BHAR-910 (found, fix in UAT soak 09-18..21, not yet merged): ticket measured 2,089 of 4,694
+    auth-service prod log lines in one hour (45%) without a correlation id and ~75% of business
+    lines; re-measured 18-22 Sep at 62.9% (5,774 of 9,174; an earlier sample read 61.5%); live 8 Oct: 65.6%.
+  - BHAR-929 (found, filed): bharat-vas FCM push delivered nothing: 5 of 5 calls 400 in 7 d,
+    0 of 417 device lookups non-zero in 3 h, 439 SMS fallbacks.
+  - BHAR-900 (found, filed): CollectRequestDebitNotificationWorker dead since 2023-03-16 due to a
+    component-scan wildcard (~3 years silent).
+  - Levy / fee incidents (Nov-Dec 2025): SMS-fee collect requests failing ~2 months (requestId
+    format); registration fee not collected Sep-Nov 2025 (fixed, IS-5424/5425).
+  - RCAs authored: Confluence 4690018318 (weir OOM); Jira BHAR-963 (full RCA with code paths and
+    detection gap); BHAR-912..917 (UAT workbench bugs, five distinct root causes incl. hardcoded Cognito region, doubled
+    ROLE_ prefix, Kong DNS for a deprecated service, ES date-vs-epoch mapping); BHAR-971/910/929/962/
+    900 ticket bodies written as RCAs with measured numbers.
+Preventive follow-ups [V]
+  - Observability dashboard spec (4723081219) after the slow-query incident; Prometheus/OTel rollout;
+    HPA/resource tuning (BHAR-774/775/776); ZDD standard across 12 services; 14 tech-debt tickets
+    filed after incidents (BHAR-896/898/900/902/910/929/930/931/933/934/959/960/962/971); admin
+    utilities replacing manual Mongo edits (BHAR-907 (re-filed from BHAR-903)).
+  - Not found: a new alert/monitor created from an incident (BHAR-963 recommends a D101-rate alert;
+    BHAR-971 adds counters on an unmerged branch) - an honest gap to own in the review.
+KPIs      10 Production monitoring, 11 Incident management, 12 Customer impact awareness,
+          3 Bug resolution, 9 Proactive risk identification, 19 Tool utilisation (groundcover, Kong,
+          CloudWatch).
+
+--------------------------------------------------------------------------------
+4.6 Security, Secure-SDLC gates, secrets/PII hygiene, data residency
+--------------------------------------------------------------------------------
+Scope  Keep ~20 repositories green through the org-injected SECURE-SDLC-COMPLIANCE pipeline step
+       (OSV, Trivy, SonarQube, gitleaks/GitSecret, base-image validation, IaC scan); remove hard-coded
+       secrets; stop credential/PII leakage into logs; fix live auth defects; move customer data to
+       the correct region. [V]
+Numbers [V]
+  - CVE/SCA clearances (examples with counts): utils 462 Trivy findings -> 0 via Spring Boot BOM
+    3.5.16 + jackson-bom ordering; UCS 120 OSV findings cleared; bedrock-iam 250 Trivy findings
+    across 4 POMs (Boot 3.5.12 -> 3.5.16, AWS SDK 306-module bundle narrowed to s3); agent-onboarding
+    10 CVEs in 5 packages incl. 4 CRITICAL (pipeline 1161), later Tomcat 11.0.26 for 3 CVEs (both on
+    the open PR #108 branch); bharat-vas
+    SDLC hardening (BHAR-663/589); sme-service 115 Trivy vulns (Jul 2026); niyo-nsdl-pb-lambda 16
+    advisories removed;
+    weir brace-expansion/joi HIGH findings (pipeline 1241 unblocked); leap-auth shipped artefacts
+    183 -> 155 with jackson/netty/log4j2/tomcat floors.
+  - Sonar: ~850 Sonar bugs cleared in one sweep on sme-service; Sonar fixes made at source without
+    suppressions (utils); inventory-manager 12 findings -> 1; transaction 6 POMs -> 0.
+  - Secrets out of git: NSDL Lambda "ALL sensitive secrets" to AWS Secrets Manager (BHAR-629);
+    bharat-vas secrets to k8s and Zopper encryption removed (BHAR-663); bedrock-iam 3 gitleaks
+    findings / live tenantKey moved to env (PR #48); weir test fixture carried the real
+    internalApiKey (f5b32f52, 2026-09-11); support-service Mongo URL + FreshDesk creds to Secrets Manager
+    (branch).
+  - Live defects found by reading prod logs/code, not previously ticketed (fixed unless noted open): weir auth bypass - a client-
+    supplied `user` header satisfied `secured()` (8e144ec0, 2026-08-13); weir logged credential
+    headers in plaintext at ~11,400 x-api-key and ~5,300 x-custom-key lines/hour (d74f465b);
+    bharat-vas mPinAuthCheck's result was discarded by secured() so wrong PINs were rejected only as
+    a side effect - fixed to fail closed (8b352284, PR #505);
+    weir passbook cross-customer leak and header-masking leak (Sep 2026); transaction logged decrypted
+    clsa_key/clsa_secret, Mongo password x3, bank clientSecret and ldapAuth at INFO (08-17); utils
+    shared clients logged raw JWT bearer, Aadhaar at 11 sites, CVV/PAN, FRS creds (09-29, PR #226
+    open) - PCI-DSS and UIDAI scope; customer-service UCS request logging leaked x-api-key in prod
+    (3 leak paths found, 1 closed).
+  - OTP hardening: BHAR-932 explicit verified flag + 409/503 split (weir #228); BHAR-933 OTP verify not
+    bound to recipient/purpose - "an exploitable gap rather than hygiene" (fix on branch); BHAR-944
+    add-payee OTP under the YES Bank DLT header.
+  - Data residency (RBI data-localisation scope): a session-driven residency audit [I] found 95+ ap-southeast-1 legacy
+    buckets named for customer/KYC data (contents not inspected) across 25-29 AWS accounts (79 of 496 buckets in prod-niyopay);
+    BHAR-934 moved UAT customer assets out of the prod account to `uat-bharat-customer-mum`
+    (vas #512 merged 09-28; 4 repos changed so far - vas, cs, wb-ui, sme - and 3 more to repoint;
+    ICR-4907/5108/5115/5116); BHAR-962 found customer KYC
+    still written to a Singapore bucket by `assetBucket` (~440-630 objects/day) - fix in QA.
+    Live state 2026-10-08 (CloudWatch S3 via devops, [V]): `prod-niyopay-customer` (ap-southeast-1)
+    37,630,404 objects / 7.95 TB, still growing (~440-630 objects/day in late Sep; +926 over 3-6 Oct); `prod-niyopay-customer-mum`
+    (ap-south-1) 35,500,587 objects / 6.54 TB = 94.3% of the Singapore object count (an existing replication, not part of my work; not proof the copy is complete), gap flat at 2.13 M;
+    `uat-bharat-customer-mum` created 2026-09-25 (BHAR-934) holds 3,984 objects; 5 customer-named
+    buckets remain in ap-southeast-1. The prod cut-over of writes is the open item (BHAR-962).
+    Also: a fail-closed guard for statement PDFs written under `undefined-<crn>/` keys (ee9ec30c,
+    003c8614).
+  - Exception discipline: 57 InfoSec exception requests handled as assignee, 39 distinct builds, 55 of 57
+    with a written reason (25 urgent production fixes, 16 scanner false-positive/design, 8 planned migration,
+    8 maintenance). These are the auditable trail of every gated production deploy I drove.
+  - Security tooling: ZAP scan analysis of dev-dcb-bff with header fixes moved into Kong
+    response-transformer (08-10); CKYC request DTO `toString` made opt-in to keep PII out of logs
+    (aee4e72, on the open utils PR #223 branch).
+Evidence  Per-repo reports (weir 2.3/2.5, vas 2.2, utils, UCS Theme C, bedrock-iam B/C, leap-auth B);
+          IS-5351..IS-6465; BHAR-934/962/932/933/944; commits above. [V]
+KPIs      2 Code quality/Sonar-Snyk zero, 9 Proactive risk identification, 6 Tech-debt reduction,
+          12 Customer impact awareness, 19 Tool utilisation; values: Integrity, Customer First.
+
+--------------------------------------------------------------------------------
+4.7 Yes Bank Bharat Prepaid: product, regulatory and audit work
+--------------------------------------------------------------------------------
+Scope  Features and compliance changes on the live YBL prepaid programme (customer app via weir,
+       customer-service, bharat-vas statements, transaction, SME corporate portal). Epics BHAR-847
+       (Yes Bank Bharat Prepaid), BHAR-587 (YES statement audit findings), BHAR-384 (RuPay),
+       BHAR-924 (dormant corporate wallets), BHAR-349. [V]
+Numbers [V]
+  - Rs.499 card variant (BHAR-849): customer-service PR #284, UCS PR #76, utils and ucs-client
+    releases, UAT seed script; pipeline OIDC migration folded in (22 steps). Story BHAR-848 "499
+    Variant Launch" in product review.
+  - Statement audit findings (BHAR-587/588/592/593/616, Nov 2025 - Jan 2026): YES Bank footer
+    address, phone masking `97XXXXXX66`, charge-period narrations from Levy collect-requests
+    (SMS/subscription/inactivity fee), "A/C Number" -> "Prepaid Card Account", Niyo footer removed;
+    PRs vas #484-#488; 4 Jira issues under BHAR-587 Done.
+  - SMS compliance: promotional/service-explicit SMS suppressed 21:00-10:00 IST (TRAI quiet hours,
+    BHAR-731, b13b22a1, PR #499; tests #511 in Sep); template-id fixes (BHAR-729) and Hindi-content SMS removed
+    (BHAR-730).
+  - Minor-customer onboarding with guardian details and corporate gate (BHAR-834, Jul 2026).
+  - Transaction-reversal SMS (BHAR-861): new customer-facing notification on notification v2;
+    20 commits, PRs #295/#296/#298/#306/#307; fixed suppressed SMS on retired kit id and duplicate
+    SMS ~100 ms apart found in prod logs (311bcc7e6).
+  - Dormant corporate wallets (BHAR-852, under SME Banking; the related epic BHAR-924 quantifies
+    1,440 corporates inactive 2-6 years with INR 41.64 lakh unutilised): inward, payout and vendor transactions blocked per corporate, E201
+    enforced synchronously at the YBL validate callback (d981290c5, 2c269e0f2, 07-24) - a money-
+    movement control, ~350 corporates affected.
+  - Audit closures (BHAR-942/944, both resolved same day 09-24): customer-care contacts in 12 FAQ
+    locales incl. Devanagari-digit and ZWNJ edge cases, support email 33 occurrences, add-payee OTP
+    under the YES Bank sender header - RBI PPI grievance-redressal items.
+  - YSE (Yes Bank card host) retirement: bypass flags for account-status change and closure (BHAR-806/
+    822), hostless settlement + masking NPE fix (BHAR-937, cs #287, txn #304), manual SOR posting
+    endpoint for the bank's reconciliation (10-07, NDT-826).
+  - SME corporate portal: refresh-token API (PR #748), WB payouts-report upload (BHAR-837), Aadhaar-
+    seeding and IAM user-report work scoped (BHAR-725/726/918, open), E2EE key registration (s3-
+    config-deployer #17/#18), auth/nauth/wb controller split with JWT-Visionary (BHAR-573/784/767).
+Evidence  Jira keys above; per-repo reports customer-service T4/T5/T6/T8, weir 2.9, bharat-vas 2.7/2.8,
+          transaction 3.2/3.3, sme-service B/E. [V]
+KPIs      4 Feature delivery, 12 Customer impact awareness, 20 Customer-centric solutions,
+          21 Value delivered, 15 Cross-team (bank, product, compliance).
+
+--------------------------------------------------------------------------------
+4.8 NSDL services (Payments Bank programme)
+--------------------------------------------------------------------------------
+Numbers [V]
+  - niyo-nsdl-pb-customer-service: 97 default-branch commits (prev year 45), 16 PRs merged; Facets/
+    Graviton migration (PR #82: 64 commits, 73 files); internal customer-sync API + isInternallySynced
+    flag with compound index (BHAR-615/620) after onboarding events were published but not consumed;
+    secrets via ASM; Mongo query optimisation with prod-data verification (BHAR-823, PR #101); ZDD
+    (BHAR-873, PRs #102/#103); worker reliability fixes.
+  - nsdl-pb-customer-service (Lambda, Mongo CSFLE): 41 default-branch commits (prev year 23, +78%),
+    5 PRs; production issue BHAR-713 (Lambda left on a stale build for 8.5 months despite merged PRs) fixed in 28 h (PRs #86/#87) -
+    live check 2026-10-08: prod function `prod-nsdl-pb-customer-service` last modified 2026-10-04
+    (java21, redeployed), uat `nsdl-pb-customer-service` 2026-10-07 on java25; the beta function is
+    still dated 2025-07-22 with 0 invocations in 7 days (dormant) [V devops];
+    CI/CD rebuild + Secure-SDLC (BHAR-629/566, PR #82); BC-agent registration error-handling
+    refactor (BHAR-635, PRs #84/#85); first unit tests in the repo's history (on open PR #92); BHAR-971 replay
+    RCA and fix (PR #92 open, #91 declined in its favour); Spring Boot 4.1.1 / Java 25 / S3 SDK v2 upgrade on branch (25 commits Oct).
+  - bharat-agent-onboarding: 102 default-branch commits, 7 PRs; Facets migration (60+ commits), app-
+    level ZDD (PR #106, 13 new tests), agent-invite edit API (BHAR-756/757, PR #104), SCA clearance (4
+    CRITICAL), idempotent customer-onboard consumer (PR #108 open), Spring Boot 4 / Java 25 and
+    Retrofit -> RestClient migration on branch.
+  - niyo-nsdl-pb-lambda: brought through all SDLC gates (16 advisories), OIDC runner role, least-
+    privilege IAM (dropped s3:* on *), re-pointed cron to the Bharat S2S gateway (BHAR-566, PR #3).
+  - NSDL worker memory pressure 07-20: pod at 95% over a ~10 h agent-sync batch of 1.7k events;
+    MaxMetaspaceSize cap, G1 periodic uncommit, MaxRAMPercentage 75 -> 55, 2Gi limit; recorded in
+    repo so the Facets move would not drop it.
+KPIs      8 End-to-end ownership, 11 Incident management, 5 Test coverage, 6 Tech debt.
+
+--------------------------------------------------------------------------------
+4.9 Tech-debt programme: found, filed, fixed
+--------------------------------------------------------------------------------
+Numbers [V]
+  - 171 Jira tickets filed by me in the window; 45 under the Bharat tech-debt epic BHAR-349; 16 carry
+    the `tech-debt` label (Aug-Oct 2026), every one with measured production evidence and a proposed
+    fix (BHAR-896 AWS SDK v1 removal; 898 Redis config on a removed Boot prefix / unpooled Lettuce;
+    899 Maven plugins shipped as compile deps; 900 dead notification worker since 2023; 902 compile
+    warnings; 910 correlation ids; 927 seconds-vs-milliseconds timestamp bug; 929 FCM dead; 930 CI
+    runs neither lint nor tests; 931 90-day prod audit umbrella (weir 8.55 M requests, vas 9.88 M in
+    90 d, 4 CRITICAL boundary findings); 933 OTP binding; 934 S3 residency; 959 SMS tenant leak;
+    960 credential-API split; 962 Singapore KYC bucket; 971 replay). 12 were created from inside
+    recorded sessions with the evidence attached.
+  - Dead-code removal: bharat-vas 10 features, 281 files, ~28,900 deletions (packages 26 -> 13,
+    routes 73 -> 46, Kafka consumers 7 -> 4), each justified from 90 days of production logs (PR #506
+    open); legacy ICICI/HDFC batch Lambda modules removed (lambda-
+    java, -5,694 lines, branch); sme-service legacy billpay/insurance/Airflow removal and .kube
+    cleanup; weir dependencies 72 -> 47; leap-auth shipped artefacts 183 -> 155; civic-data-hub
+    pom 70 -> 52 dependency blocks. Container images (author-reported local sizes: bharat-vas API 411 -> 241 MB, weir 318 -> 244 MB; ECR compressed: weir 701 -> 86 MB, vas 537 -> 79 MB, section 5a) after the
+    dependency diets, -23.1 MB of jars; transaction log volume cut by ~670k lines/day by fixing
+    misleading/duplicate log statements (PR #297) [V per repo report].
+  - Test uplift: unified-connectivity-services had zero tests before this window (now 10 tests on
+    master, +3 on the open CKYC branch; CI still skips tests); nsdl-pb-customer-service's first unit
+    tests are on open PR #92; transaction 43 test files touched,
+    25 new classes; weir 37 test paths, +2,091 lines under tests/, 35 test files in repo; customer-
+    service 37 test files touched (18 new); inventory-manager +1,489 test lines; utils 7 new test
+    files (open PR #226); bedrock-iam 20 new @Test methods; agent-onboarding 13 new tests; 13 test
+    back-fill PRs covering 10 earlier tickets (BHAR-432/486/588/592/616/716/730/731/792/861, 3 of
+    them other developers' changes; mutation checks claimed in PR text) on 2026-09-21, each on a branch named for the original
+    ticket.
+  - Dependency/runtime modernisation: Spring Boot 3.5.x floors fleet-wide, Spring Boot 4.x / Java
+    25 migrations started on branches (3 services), Node 12 -> 22 (support-service), Node 24 alpine
+    images (weir, vas, dcb-opb-bff), Mongo 7 -> 8 driver upgrades (BHAR-778), AWS SDK
+    v1 -> v2 (Java) and v2 -> v3 (Node).
+  - Integrations in flight: Yes Bank CKYC search/status with AES-256-GCM payloads (BHAR-829: UCS PR
+    #75 37 commits, utils PR #223 21 commits with 16 review comments, cs PR #275) - blocked on bank;
+    SIM binding (BHAR-935, built, closed Won't Do when device binding superseded it; PRs #232/#288);
+    notification v1 -> v2 consolidation (BHAR-750/764,
+    txn PR #292, sme #743); Redis config fix for BHAR-898 (txn #303 open).
+KPIs      6 Technical debt reduction (lead >= 1 major initiative/quarter: Facets Q4-25/Q1-26,
+          observability Q2-26, ZDD Q3-26, SDLC/dead-code Q3-26), 2 Code quality, 5 Test coverage,
+          9 Proactive risk identification.
+
+--------------------------------------------------------------------------------
+4.10 Documentation, API specs and knowledge capture
+--------------------------------------------------------------------------------
+Numbers [V]
+  - Confluence pages created in window: 9, of which 7 substantive (Facets parent + agent-onboarding
+    migration page, Jan 2026; NSDL migration page is a stub;
+    weir OOM RCA, May; observability dashboard spec, Jun; SME OpenAPI container + Workbench /
+    Portal (authenticated) / Portal (public), Jul). Existing pages where I am the last editor: IMS
+    Swagger (v18), S2S Swagger (civic-data-hub API), SME Swagger, Bharat Agent Onboarding Service.
+  - OpenAPI 3.1 specs: the existing SME spec re-split by audience and republished - 461 paths /
+    496 operations / 426 schemas (public 35 ops, authenticated app 268 ops with Bearer JWT, workbench
+    193 ops), each operation with a summary; spec contact remains the service owner.
+  - Review comments on org standards: ZDD standard (page 4524146697, Aug 2026); Savings Jar PRD.
+  - In-repo documentation in 16 repositories: CLAUDE.md / README shutdown contracts and
+    `aidlc-docs/ZDD-FACETS-CONFIG.md`; ~538 `@Operation` Swagger annotations on sme-service
+    controllers (PR #761, count from the PR review, not re-counted);
+    so other developers inherit the Facets pitfalls; PR descriptions with Why / Verification sections
+    (e.g. weir #239, #238; transaction #296/#300; nsdl #102).
+  - Engineering explainers produced for the team/leads (from session evidence): Kafka handbook
+    (23-page PDF + Markdown), CI/CD deploy explainer, "Device Binding in Leap Auth" (13 sections,
+    9 diagrams), s2s auth / API-key explainer, auth + internal-auth decommission analysis (sent to
+    manager: internal-auth 510 JWT mints in 6.5 d, auth ~20 requests in 30 d), WebFlux -> MVC / Java
+    25 / virtual-threads proposal (fleet: 28 MVC, 2 WebFlux), base-image requirement doc (Node 24 /
+    Java 25 runner images), utils `-UAT`/`-RELEASE` publishing convention with fail-closed version
+    check, Mongo 7 -> 8 compatibility assessments, Niyo Bharat System Atlas (18 services, 21 repos,
+    273-page PDF) used to find an unmapped 412k-requests/3h consumer and ~40 regulated Lambdas on
+    Node 4.3 / Python 2.7.
+  - Team tooling: `/review-pr` and `/raise-pr` skills (Jira-key gating, PR summary in description,
+    reviewer notification only on APPROVE) adapted for Java/TS backend repos and shared; shared
+    local Docker stack rules for all repos.
+KPIs      7 Documentation, 22 Learning and growth (demos/explainers), 1 System design, 24 Mentorship
+          (artefacts for others - instances NEEDS INPUT).
+
+--------------------------------------------------------------------------------
+4.11 Smaller repositories
+--------------------------------------------------------------------------------
+  - civic-data-hub (new, 23 commits, 3 PRs): pincode lat/long + paged list (BHAR-585, PR #7); bulk
+    pincode-details API with Mongo aggregation DAO, compound index, 10 new tests (MCCF-7141,
+    PR #8); Spring Boot 3.5.4 -> 3.5.14, pom 70 -> 52 blocks, Prometheus + actuator on 8081 (BHAR-779,
+    PR #9). [V]
+  - dcb-connector (new, 15 commits, 3 PRs): lienCountry conditional validation and backward-
+    compatible newLien flag for the Savings Jar; 19 tests. [V]
+  - s3-config-deployer (new, 2 PRs): Bharat bh2 E2EE public-key entries for UAT and prod, 2 approvers
+    per PR; entry still live and reused in Oct 2026. [V]
+  - niyo-nsdl-pb-lambda (new, 11 commits, PR #3): SDLC gates, OIDC runner, least-privilege IAM,
+    S2S gateway re-point. [V]
+  - support-service (new): 4 failing org gates -> 0 (pipelines #71-#73), creds to Secrets Manager,
+    Node 12 -> 22 (branch, unmerged). [V]
+  - nsdl-pb-cron-lambda: dependency CVEs, Maven wrapper 3.6.1 -> 3.9.9, Sonar cleanup, CloudWatch
+    retention 14 d UAT / 30 d prod (PR #10 open since Oct 2025). [V]
+  - pdf-convertor: Lambda -> containerised Express/TS for Facets/Graviton; one verified UAT Facets
+    deploy; SCA fix (branch only). [V]
+  - lambda-java: legacy ICICI/HDFC batch modules removed (-5,694 lines, branch). [V]
+
+================================================================================
+5. PRODUCTION ISSUES RESOLVED (dated)
+================================================================================
+Strength: S = ticket + my commits + recorded production confirmation; M = commits + ticket, impact
+implied or no recorded confirmation; W = commit-only or UAT-scoped. Times are created -> prod-bound
+merge unless stated. All rows [V] unless marked [I].
+
+ #  Date            Service(s)                 Issue -> what I did                                              Evidence                      Time        Str
+ 1  2025-11-24..12-01 customer-service (worker) SMS-fee levy collect failing ~2 months ("request already exists") -> requestId format fixed, shipped via emergency exception   IS-5412/5413                  ~1 wk       M
+ 2  2025-12-18..22  customer-service / DevOps  Cognito developer-identity token denied by SCP (HTTP 500 U100) -> raised NDT-50, escalated to InfoSec, fixed                NDT-50                        4 d         M
+ 3  2025-12-24..01-09 niyo-nsdl-pb-cs, agent-onb NSDL onboarding events published but not consumed -> internal sync API + isInternallySynced flag (BHAR-615/620)         BHAR-615/620 (main)            ~2 wk       M
+ 4  2026-01-23      sme-service                P0: employee download failing for a ~3,700-employee corporate -> per-row repo calls removed; fix live same day         BHAR-649 (Production Issue), IS-5829/5830   5h48m merge, 6h27m closed  S
+ 5  2026-02-24..03-19 cs, sme, others          Facets cut-over fallout: IMS s2s calls, permissions, NPE, path matcher, missing endpoints -> fixed through March       PRs cs #255/#257; 7 ICR records   ~3 wk      W
+ 6  2026-04-09..10  nsdl-pb-customer-service   Lambda not deployed since 2025-07-22 despite merged PRs -> Trivy/Sonar cleared, duplicate BOM removed, redeployed    BHAR-713 (High)               28 h        S
+ 7  2026-04-14..15  weir                       503s and restarts from a Cognito call in the request path -> call removed, HTTP pooling, maxSockets reduced          195ad3fb, PR #216             1 d         M
+ 8  2026-04-24..29  sme-service                Error-log/5xx/p95/p99 sweep: dashboard latency, KYC-not-found, ZonedDateTime worker failure, payouts email              BHAR-721                      5 d         M
+ 9  2026-04-14..22  bharat-vas, cs, transaction Same sweep: stray axios clients, SMS payload bug, civic-data-hub 404, date-time formatting on cardhost callback        BHAR-707/718/719              ~1 wk       M
+10  2026-04-21..24  bharat-vas, weir, notif.   3 SMS templates failing at volume -> TRAI quiet-hours window, DLT template fixes                                   BHAR-729/730/731              3 d         M
+11  2026-04-14..05-15 weir                      OOM restart every ~75 min -> 5 root causes fixed, V8 cap 2048 MB, RCA on Confluence                                  BHAR-783, PR #223, page 4690018318  ~31 d first mitigation to final merge  S
+12  2026-05-15      weir                       Proxy-middleware regression after Datadog removal -> fixed same afternoon                                             BHAR-788, PRs #224/#225       ~3 h        W [I]
+13  2026-05-22      sme-service                Onboarding summary email wrong date -> fixed                                                                           PR #750 (squash 490f917c0; branch da3c5a2cd)  3 d         W
+14  2026-05-21..28  customer-service, utils    account-status-change calls decommissioned YSE host -> bypass flag                                                   BHAR-806, PRs #272, utils #221/#222  ~1 wk  M
+15  2026-06-02      customer-service           YBL inactive-refund: linked-bank-account 504 from decommissioned YSE -> bypass field                                   BHAR-822, 5f2148094           37 min merge  S
+16  2026-06-02..11  bharat-vas, ims, nsdl      Mongo queries > 200 ms -> N+1 removed (10 s query), 29 s outliers eliminated, compound indexes, eager-count fix, prod indexes via NDT-565        BHAR-823; PRs vas #504, nsdl #101, ims #59 (#60 open)   ~1 wk  M
+17  2026-07-16      sme-service                Payouts-report upload 500 on prod workbench -> endpoint added, client errors mapped to 400                           BHAR-837                      same day    M
+18  2026-07-20      niyo-nsdl-cs-worker        Pod at 95% memory over a 10 h agent-sync batch -> JVM flags, MaxRAMPercentage 75 -> 55, 2Gi limit; recorded in repo    repo commit 08-17             same day    W
+19  2026-07-24..27  sme-service                Control change: block inward/payout/vendor txns for ~350 dormant corporate wallets (money-movement control)            BHAR-852, d981290c5/2c269e0f2 3 d         M
+20  2026-08-04..05  sme-service                SME users with spaces in mobile number locked out -> whitespace/Unicode separators stripped, formatContactNo fixed     BHAR-879, bf1cc74e0, PR #766  19h11m to prod-verified  S
+21  2026-08-05      transaction                Reversal-SMS: no SMS on retired kit id, duplicate SMS ~100 ms apart, ERROR noise -> all three fixed from prod logs     BHAR-861, 311bcc7e6, PR #296 (merged next day)  same day    S
+22  2026-08-14..17  transaction                Inward remittances stuck IN_PROGRESS, refunds stranded; sweep dead since 2023; retries never climbing -> force-retry,
+                                               recheck-status, bulk status APIs; retry ladder fixed                                                                    BHAR-907 (re-filed from BHAR-903), PRs #300/#301   2 d 22 h    S
+23  2026-08-17, 09-29 transaction, utils       Secrets at INFO in central logs (clsa_key/secret, Mongo password, bank clientSecret) -> removed (transaction, merged); raw JWT masking in shared clients (utils PR #226, open)   same day    W
+24  2026-09-24      customer-service, weir     Yes Bank prepaid audit open points: FAQ contacts (12 locales), support email, add-payee OTP under YES header -> fixed  BHAR-942/944, weir #235/#236 (09-24), weir #238 + cs #294 (09-25)   same day  M
+25  2026-09-30..10-01 leap-auth-service, weir   refresh-token 429 forever after device-limit eviction + re-bind (stale Redis ARCHIVED key); >= 5 customers in 27 h ->
+                                               cache fix, weir logs proxied status                                                                                      BHAR-967 (RCA on BHAR-963), auth #14, weir #239   RCA 63 min; merge 24 h  M
+26  2026-10-07      transaction (beta), DevOps  Manual SOR posting for a YBL MasterCard customer rejected R03 (beta lacked prod SOR key) -> beta manifests aligned     NDT-826                       <1 d        W
+
+Found, filed with measured evidence, not yet resolved (do not count as resolved) [V]
+  BHAR-971 (replay of ~95,598 events; fix PRs nsdl #92 and bao #108 both open), BHAR-929 (FCM dead),
+  BHAR-910 (62.9% log lines without correlation id; fix soaked in UAT, unmerged), BHAR-933 (OTP not
+  bound to recipient; fix on branch), BHAR-959 (SMS tenant leak), BHAR-900 (worker dead ~3 years),
+  BHAR-898 (unpooled Redis), BHAR-962/934 (Singapore KYC bucket; in QA), BHAR-931 (90-day audit
+  umbrella, 4 CRITICAL boundary findings).
+
+Also fixed, evidenced only in prompt/session history [I]
+  WB users 403 on payout upload after the JWT-Visionary auth migration (Kong permission vocabulary
+  mismatch) -> conditional mapping reinstated, over-privilege rejected (07-16); SME corporate lookup
+  401/403 from a missing then duplicated API key -> dedicated `services.sme.apiKey` (07-21..24);
+  transaction worker 5xx traced to `POST /v1/txn` caller and handed to the owning team, business
+  exceptions moved from ERROR to WARN (06-08).
+
+Also investigated (diagnosis delivered, fix owned elsewhere or deferred) [V from session evidence]
+  IMS routes intermittent 403 inside APISIX during the Kong -> APISIX cut-over (73-78% failing);
+  sme-api probe 503s = by-design 30 s drain window, zero client-facing 5xx; event-directory audit
+  log with unreachable Elasticsearch judged deprecated (BHAR-914); workbench -> Kong 401s (149 of 155
+  requests, traffic 2,000/day -> 26/day); UCS pool-account balance 500 for 44+ days from YBL 401;
+  support-service prod Lambda built from an unmerged branch since 2024-09.
+
+================================================================================
+5a. LIVE PRODUCTION METRICS (measured 8 Oct 2026 via groundcover and the devops MCP)
+================================================================================
+Read-only queries, run 8 Oct 2026. Retention limits what can be shown: groundcover metrics and
+traces reach back ~90 days (from ~9-10 Jul 2026), APM request aggregates ~7 days, so no "before"
+numbers exist for incidents before July. Every figure below is [V] against the stated query; the
+full query catalogue is in the working files. Cluster map: PROD-BHARAT-X2 = the Facets cluster
+(prod-x2-core account, Graviton); PROD-NIYOPAY = the legacy cluster (weir, customer-service,
+bharat-vas, transaction, ledger, UCS).
+
+Scale of what I operate (23 Bharat workloads across 2 clusters, 7 days 1-8 Oct 2026)
+  - 23,510,672 inbound HTTP requests excluding health probes (29.8 M including probes); one batch
+    burst on 1-2 Oct holds 67% of it; post-burst mean 1,292,518 requests/day and rising
+    (0.83 M -> 2.25 M per day over 5 days). 30-day volume is beyond APM retention.
+  - Largest workload customer-service: 370,316 requests/day post-burst (696,413 on 7-8 Oct).
+  - Fleet error health: 0.0053% 5xx and 0.36% 4xx (non-probe). Highest 5xx rate is sme-api at
+    0.128% (431 of 453 are readiness-probe 503s, see ZDD); every other workload <= 0.0036%.
+  - Capacity now: 34 app pods, 7.25 vCPU / 51.8 GiB requested, 36.2 vCPU / 109 GiB limits.
+  - Stability: 10 container restarts in 90 days across all 23 workloads (nsdl worker 3, sme-api 2, sme-worker 2, iam-service 1, customer-service 1, civic-data-hub 1;
+    the other 17 workloads 0).
+
+weir OOM fix (BHAR-783, May 2026) - after-state
+  - 0 restarts on 91 of 91 days, 0 OOM events, 14 pods observed (rollouts only); peak working set
+    241 MiB = 7.9% of the 3 GiB limit; peak V8 heap 114.5 MiB = 5.6% of the 2048 MiB cap set by
+    the fix; one pod ran 66.1 days uninterrupted from 18 May (3 days after the RCA).
+  - Capacity after the dependency diet: weir image 701.1 MB (31 Aug) -> 86.1 MB (-87.7%) in ECR;
+    bharat-vas 536.7 MB -> 79.3 MB (-85.2%) on 15-16 Sep. weir CPU p95 53 m of a 500 m request
+    (10.6%), memory p95 15% of request: a right-sizing candidate I will take next.
+
+Zero-downtime deployment standard (BHAR-865) - live control state on the 12 prod API deployments
+  - 12/12 readiness, 12/12 liveness, 12/12 startup probes; 12/12 topologySpreadConstraints;
+    12/12 rolling update maxUnavailable=0; 12/12 HPA present (min 1, transaction-api min 2);
+    terminationGracePeriodSeconds 60 s or 90 s on all 12; preStop sleep 30 on the 6 legacy-cluster
+    services (Facets renders no container lifecycle, hence 6/12); matchLabelKeys[pod-template-hash]
+    on 9/12. PodDisruptionBudgets exist per the repo changes but neither MCP can list PDBs, so
+    ALLOWED DISRUPTIONS is unverified here (verify with kubectl get pdb).
+  - Rollout safety: 38 image rollouts across the 12 services in 30 days (weir 10, customer-service
+    9, transaction 7); 0 of 38 overlapped a caller-facing 5xx. On the Facets cluster, 5 of 5
+    rollouts were followed by a 3-8 response 503 burst within 3-29 minutes, all on /actuator/health/readiness (kubelet probes, not caller traffic) - the next
+    tuning item.
+  - Known open issue I diagnosed: sme-api readiness flapping (3,522 x 503 on /actuator/health/
+    readiness in 30 days, 9,434 Unhealthy events, HPA scaled 321 up / 420 down in 30 days at
+    min 1 / max 4). Liveness failures: 0 in 30 days.
+
+Observability platform (BHAR-689/738/785/811)
+  - Datadog: 0 running Datadog pods in the Bharat clusters (legacy DaemonSet scaled to 0 and
+    cluster-agent at 0 replicas; leftover objects can be deleted); all 23 workloads export
+    Prometheus/OTel data queried above.
+  - Database latency now: Redis 0 stored spans > 200 ms on any sampled day (max 80.9 ms); MySQL
+    (customer-service) p99 2.6-5.6 ms; remaining slow Mongo patterns are concentrated in four
+    places (ledger `card_transactions` find+aggregate 50-246 spans > 1 s/day, bharat-vas aggregate
+    18-81 > 1 s/day, NSDL worker `aux_customers`, sme-api) - the index/aggregation backlog for
+    next quarter. No monitor exists yet for DB latency.
+
+Incident after-states
+  - BHAR-867 credential headers in weir logs: 1,106,043 lines with `x-api-key` in 7 days, 0 with an
+    unmasked value; 500,490 with `x-custom-key`, 0 unmasked values. Measured pre-fix: 9,283/h
+    unmasked (12 Aug). The masking reached production between 29-31 Aug (x-api-key) and 15-16
+    Sep (x-custom-key), i.e. 13 Aug is the commit date (PR #226 merged 16 Sep); the x-api-key masking reached prod from a branch build before the merge.
+  - Bearer tokens / JWTs: 0 unredacted `Bearer` values and 0 standard JWTs in 7 days across
+    customer-service, cs-worker, transaction api/worker, sme api/worker (31.9 M cs lines scanned);
+    cleartext Cognito JWTs in customer-service logs went from 778-1,647/h (5-11 Aug) to 0/h from
+    12 Aug onward.
+  - BHAR-967 refresh-token 429s: 49 in the last 7 days vs 45 the prior 7; 24 in 1-6 Oct (lowest
+    6-day run in 22 days) then 25 on 7 Oct. The production effect of the 1 Oct fix is not yet
+    distinguishable; deploy date unconfirmed.
+  - BHAR-971 agent-onboarding error storm: 49,873 ERROR lines in 7 days, 98.9% "Agent not found",
+    recurring every Sun-Tue at the same size - the fixes (nsdl PR #92, bao PR #108) are not yet merged. This is
+    the number that will drop when it ships.
+  - BHAR-910 auth-service correlation ids: 65.6% of 410,959 lines in 7 days have an empty
+    correlationId (the 18-22 Sep re-measurement read 62.9%; the ticket itself measured 45% of all lines / ~75% of business lines); fix soaked in UAT, unmerged - the number to re-measure
+    after merge.
+  - Transaction stuck inwards: 72 "Maximum retries limit reached for InwardRemittance" warnings in
+    7 days (first seen 3 Oct) - the retry ladder now terminates instead of looping (BHAR-907).
+  - NSDL Lambda (BHAR-713): prod function last modified 4 Oct 2026 (redeploys are flowing); beta
+    function unchanged since 22 Jul 2025 with 0 invocations in 7 days (dormant, candidate to delete).
+
+Savings Jar in UAT (dev-dcb-opb-onboarding, cluster UAT-NIYOX, trace retention from 23 Sep)
+  - 325 requests to /jars/v1/* in 3 test bursts (23-25 Sep, 29-30 Sep, 5 Oct) over 11 operations;
+    p50 20.6 ms; GET homepage p95 58 ms, jar-by-id p95 37 ms, transactions p95 25 ms; bank-backed
+    POSTs 1.1-8 s (lien calls); 7 errors, all 502 on customer-info (upstream), 0 errors in the last
+    window; Kong rejected 3 unauthenticated POSTs with 401 as designed.
+  - Infra from NDT-622/698 is live: SQS `DCB-OPB-JAR-CRON` (created 1 Jul 2026, empty, drained by
+    the consumer; no DLQ yet - to add); reminder cron ran 16 of 16 days at 09:03 IST and missed-
+    instalment cron 15 of 15 days at 00:31 IST with 0 error logs; 7 reminders sent to the test user.
+
+Data residency (BHAR-934/962)
+  - prod-niyopay-customer (Singapore) 37,630,404 objects / 7.95 TB, still growing (~440-630/day in late Sep; +926 over 3-6 Oct);
+    prod-niyopay-customer-mum (Mumbai) 35,500,587 objects / 6.54 TB = 94.3% of the Singapore count (pre-existing replication, not my work); gap flat at
+    2.13 M. 5 customer-named buckets remain in ap-southeast-1. uat-bharat-customer-mum created 25 Sep.
+
+Right-sizing findings for next quarter (from the same pass)
+  - Legacy cluster over-provisioned: weir CPU p95 10.6% of request, ledger-service 2.3% (yet at its
+    HPA ceiling 77% of the time - HPA target review), bharat-vas 27%.
+  - Facets cluster under-requested on memory: sme-worker p95 140% of request, sme-api 136%,
+    inventory-service 120%, agent-onboarding 119% (0 OOM in 30 days, but limits are doing the
+    work) - requests to be raised to p95.
+  - 82 of 92 Lambda functions in prod-niyopay are past standard runtime support (incl. 3 Bharat
+    crons on nodejs12/16 and the support-service nodejs18 Lambda); 4 EKS clusters on 1.34 reach end
+    of standard support on 2 Dec 2026 (the legacy Bharat cluster among them) - a concrete reason to
+    finish moving customer-service, weir, bharat-vas, transaction, ledger and UCS onto Facets.
+
+================================================================================
+6. CROSS-TEAM, STAKEHOLDER AND GUIDANCE EVIDENCE
+================================================================================
+Honest strength assessment first: the record shows STRONG evidence of cross-functional
+coordination (QA, DevOps, InfoSec, PM, bank-facing integration work, other service teams) and of
+producing reviewable artefacts for others; the evidence for mentoring or reviewing other
+engineers' code is THIN in the data (no colleague-authored PR reviewed by me was found in the
+sources swept) and must come from you (section 11).
+
+Savings Jar (your stated point: drove discussions with bank representatives, PMs, designers, QA,
+business; guided the FE engineer)
+  QA         STRONG  27 tickets filed by QA on 2026-08-04 against the story; I rejected 3 the next
+                     day with product-rule reasoning (GO-49056/49065/49073: "Jar lien is not an
+                     actual TXN ... clarify with the PM"; coin eligibility rules quoted back from the
+                     PRD); handed the BE task to QA 08-07; QA ran UAT -> Beta -> Prod transitions. [V]
+  PM         MEDIUM-STRONG  PRD inline comment to the PM 2026-08-07 ("As discussed, these needs [sic] to
+                     be removed - 30 days cleanup - 25 day reminder"), independently corroborated
+                     by the infra tickets: NDT-622 asked for 3 cron rules incl. cleanup, NDT-698 two
+                     days before the comment asked for 2 (cleanup dropped). Product answers recorded
+                     in the work: part-paid instalment semantics (06-26), Rs.500 minimum (07-31). [V]
+  DevOps     STRONG  NDT-622 and NDT-698: full SQS / EventBridge / IAM specifications authored by
+                     me, approved by the engineering lead, executed by DevOps; NDT-698 fulfilled in
+                     5h43m. [V]
+  FE engineer MEDIUM API contract docs + Postman collections committed 2026-06-17 (ONB) and 06-25
+                     (BFF); FE hand-off txt and UTC convention (07-31); hand-off with sample responses
+                     and 14 BFF->ONB->bank sequence diagrams (08-07); ~66 prompts about what to tell
+                     FE, FE-breaking changes flagged in commit bodies; BHAR-935 SIM-binding API
+                     contract (348 lines) for FE (feature later superseded). Guidance conversations themselves are not in the
+                     sources. [V artefacts; NEEDS INPUT for the mentoring narrative]
+  DCB bank   MEDIUM (self-attested) Lien model changed twice "on DCB's answers" (07-13, 07-22);
+                     "DCB confirmed modifyLien(->0) closes the lien"; ER055 handling; 07-23 proved a
+                     bank-status API showing 0 after a 10,000 lien was bank-side; 09-25 UAT OTP
+                     failures traced to a dummy RMN at the bank with sanitised escalation payloads.
+                     All contemporaneous but written by me. [I; NEEDS INPUT: bank contacts / threads]
+  Design, business  NEEDS INPUT  Designer and business comments exist on the PRD/story but are
+                     addressed to the PM; no interaction with me is recorded. [V]
+
+Bharat programme coordination [V unless marked]
+  - Directors / leads: Datadog -> Prometheus proposal email to directors and tech team (05-14);
+    turned the director's ZDD mail into the gap plan and ticket tree (07-23/29); one-page proposals
+    to my lead (leap-auth migration 08-20, base images 09-11, versioning convention 09-15..29);
+    auth/internal-auth decommission evidence sent to manager (09-18..22). [V prompts/sessions]
+  - Banks: Yes Bank CKYC response "confirming with bank" (07-07); OTP failure escalation (09-25);
+    MasterCard SOR payloads and the manual endpoint "bank told to do this" (09-24, 10-07); YSE
+    retirement handling. [V prompts; NEEDS INPUT names]
+  - Other service teams: cardhost (2-free-ATM product code for the 499 variant), loyalty team
+    (coin estimate API), notification team (OTP template per environment 09-24), NSDL (latency
+    escalation), auth team (09-30), DevOps (BHAR-934 asks file with IAM policy JSON). [V]
+  - InfoSec: 57 exception requests with written reasons; ZAP findings moved into Kong config. [V]
+  - QA (Bharat): planned combined testing of bucket + SDK change (09-30); QA verification of the Kong E2EE fix (sme PR #764) per the session log. [I]
+  - Reviewer coordination: 24 prompts route PRs to the designated reviewer; `/review-pr` used as a
+    pre-human review gate so the human reviewer gets a clean PR with a written verdict. [V]
+
+Artefacts built for other engineers [V]
+  - `/review-pr` and `/raise-pr` team skills; CLAUDE.md / README shutdown contracts in each ZDD
+    repo "so other devs know"; replication prompts for sister services (HPA, Prometheus, dashboards,
+    CKYC exposure); shared local Docker stack rules; Kafka handbook; device-binding explainer; API-key/
+    Kong explainer; Facets pitfalls captured in global memory and repo docs.
+
+Peer review received [V]
+  The designated reviewer approved most merged PRs sampled (weir 5/5, vas, civic, nsdl, bedrock); leap-auth #12 and #15 were self-merged into the Bharat trunk with no human reviewer (#12's 11 comments are my own ai-review output);
+  substantive review threads changed the code: transaction #300 caught a P0 regression before merge,
+  the BHAR-963 fix moved from write-through to evict on the reviewer's findings, utils #223 carries
+  16 review comments. Review feedback was acted on in-PR, usually the same day.
+
+Mentorship / KT [NEEDS INPUT]
+  No KT session, interview panel or junior guidance instance is recorded in these sources. If you
+  onboarded anyone, ran KT (as in 2023-24 for Utkarsh), or sat on interview panels, list them in
+  section 11.
+
+================================================================================
+7. PLANNED AND IN-FLIGHT WORK
+================================================================================
+Of 243 "Unresolved" issues assigned to me, 26 are genuinely planned or in flight (the rest are
+Done-category statuses with an empty resolution, a 2023-24 legacy cohort, or approved change
+records). [V]
+
+Product
+  - GO-39349  Savings Jar, Lien Backed Flow (High) - Product/Design Review; release 20 Oct 2026
+              (3.93.0). Remaining: PR #755 / #555 review and merge, production rollout, D101/alert
+              follow-ups. Largest active programme (epic has 39 children, 30 not Done).
+  - BHAR-848  499 Variant Launch - Product/Design Review; backend done (BHAR-849), launch pending.
+  - BHAR-725/726 Aadhaar Seeding in SME Portal (High) - Blocked; OTP/XML/biometric eKYC via UIDAI.
+  - BHAR-827/829 CKYC Common Framework (Yes Bank v1.8, AES-256-GCM) - Blocked on bank; code on
+              UCS PR #75, utils PR #223, cs PR #275.
+  - BHAR-918  IAM user reports for the Bharat Workbench - Selected for Development.
+
+Platform, data, security (all under BHAR-349; 16 carry the tech-debt label)
+  - BHAR-934  UAT S3 migration out of the prod account (DEV IN PROGRESS; vas, cs and wb-ui done; weir UAT role, 3 more apps and 6 DevOps items pending;
+              old buckets to delete under ICR-5115/5116).
+  - BHAR-962  customer-service assetBucket writing KYC to Singapore (Ready for QA - UAT) - data
+              residency fix; cross-account dependency is the blocker.
+  - BHAR-896  customer-service off AWS SDK v1 to v2 (Ready for QA - UAT).
+  - BHAR-967  refresh-token 429 bug (Ready for QA - UAT) - paired with BHAR-963 fix.
+  - BHAR-910  auth-service correlation ids (fix soaked in UAT 09-18..21; merge pending).
+  - BHAR-933  OTP verify bound to recipient/purpose (fix on branch).
+  - BHAR-931 umbrella -> BHAR-929 (FCM dead), 930 (CI lint/tests), 959 (SMS tenant leak),
+              960 (credential-API split).
+  - BHAR-898/899/900/902/927 - Redis config, Maven plugin deps, dead notification worker, compile
+              warnings, timestamp unit bug.
+  - BHAR-505  SQS-based async customer sync for NSDL bulk endpoint (Blocked since 2025).
+  - Spring Boot 4.x / Java 25 migrations in progress on agent-onboarding, nsdl Lambda (PR #92),
+    transaction (BHAR-971 / BHAR-200 branches); notification v1 -> v2 (txn #292, sme #743); Redis
+    config (BHAR-898, txn #303);
+    bharat-vas dead-code removal (#506) and CI gate (#507).
+
+Proposed next (from my written proposals, not yet ticketed) [V from sessions]
+  - WebFlux -> MVC / Java 25 virtual-threads standardisation for the Bharat Java fleet.
+  - weir + bharat-vas NestJS rewrite (spec and plan written, deliberately deferred).
+  - utils `-UAT`/`-RELEASE` publishing convention with fail-closed version check.
+  - Alerts on D101 rate (BHAR-963) and replay counters (BHAR-971) once merged.
+
+================================================================================
+8. SDE2 KPI MAPPING (Niyo rubric "KPIS: SDE2", Confluence 3721560811)
+================================================================================
+Strength: STRONG = multiple verified items that meet or exceed the stated goal; MEDIUM = verified
+items but goal partly met or not measurable; NEEDS INPUT = evidence only you hold.
+
+TECHNICAL COMPETENCE
+ 1  System Design & Architecture  (goal: >= 2 major designs/quarter)                        STRONG
+    - Savings Jar: schema, API, lien/CAS money-op executor design, re-designed twice on bank
+      constraints; infra spec NDT-622. [V]
+    - ZDD architecture for 12 services (drain lifecycle, probe model, PDB/spread/HPA). [V]
+    - Observability architecture (Micrometer/OTel/groundcover) + dashboard spec. [V]
+    - Facets migration design: secrets model, pipelines, multi-arch builds, auth rewrite in IMS. [V]
+    - Written proposals: WebFlux->MVC/Java 25, weir+vas NestJS rewrite spec, publishing convention,
+      auth decommission analysis. [V]
+    Per quarter: Q4-25 Facets; Q1-26 IMS auth + domain change; Q2-26 observability + Jar; Q3-26 ZDD +
+    Jar money core; Q4-26 monorepo port + Boot 4. Meets ">= 2 per quarter" from Q1-26; Q4-25 shows one (Facets).
+
+ 2  Code Quality, Performance & Scalability  (goal: <= 3 review issues resolved in 2 h; zero Sonar/Snyk; zero bugs)   STRONG/MEDIUM
+    - ~20 repos brought to green on OSV/Trivy/Sonar/gitleaks gates; e.g. utils 462 -> 0 Trivy
+      findings; UCS 120 OSV cleared; bedrock-iam 250 Trivy findings. [V]
+    - Review items resolved before merge: transaction #302 15, #299 9 (incl. a P0 caught by the
+      reviewer on #300); weir #226 6 (self-review gate). [V]  Gap: no coverage % exists for any
+      Bharat service (see KPI 5); 19 Bug-type tickets were resolved in the year (KPI 3).
+
+ 3  Bug Resolution  (P0 4 h, P1 1 d, P2 2 d, P3 4-8 d)                                        MEDIUM-STRONG
+    - Production Issues: BHAR-649 (called P0) fix committed in 6 min, merged 5h48m (over the 4 h
+      line because ~850 Sonar fixes were needed to pass the gate), closed 6h27m; BHAR-713 (High)
+      28 h; BHAR-822 37 min; BHAR-879 19h11m; BHAR-967 RCA 63 min, merge 24 h. [V]
+    - Jira Bug type: 19 bugs, median 33 d created->resolved, but 17 of 19 were batch-closed by QA on
+      three dates; no P0/P1 priority field is used in BHAR. Quote fix-merge times, not Jira close. [V]
+
+ 4  Feature Delivery  (on timeline, meets acceptance criteria)                                MEDIUM-STRONG
+    - Delivered: Rs.499 variant backend, reversal SMS, minor onboarding, dormant-wallet controls,
+      statement audit changes, virtual-account API, registration-fee API, agent-invite edit, pincode
+      APIs, SME refresh-token API, internal NSDL sync API. [V]
+    - Savings Jar backend complete and in UAT; production release pending product/design review
+      (fix version moved 8 times since 25 Jun: 4 during backend development, 4 in product/design review). State plainly. [V]
+
+ 5  Test Coverage  (>= 70% on new code)                                                        MEDIUM
+    - Jar: 9,820 spec lines vs 7,406 production lines; 29 new spec files. [V]
+    - Suites revived: weir 174 failing -> 354 passing; bharat-vas 0 (31 dead suites) -> 464;
+      sme 0 discovered -> 1,019; leap-auth 50 failing -> 0 of 224; UCS 0 -> 10 on master, +3 on an open branch (first tests ever). [V, counts as stated in commit/PR text; not re-run]
+    - 13 back-fill PRs covering 10 shipped tickets. [V]  Gap: no coverage percentage is measured anywhere.
+
+ 6  Technical Debt Reduction  (lead >= 1 major initiative/quarter)                            STRONG
+    - Q4-25/Q1-26 Facets migration; Q2-26 Datadog removal + Mongo 8 + AWS SDK; Q3-26 ZDD + dead-code
+      removal (~28.9k lines, PR #506 open) + SDLC sweeps; Q4-26 Boot 4 / Java 25. 16 evidence-backed tech-debt
+      tickets filed. [V]
+
+ 7  Documentation  (clear docs for code, APIs, services)                                       STRONG
+    - 9 Confluence pages incl. 496-operation OpenAPI specs, migration guides, RCA, dashboard spec;
+      4 existing API pages maintained; in-repo contracts and CLAUDE.md; PR descriptions with Why /
+      Verification. [V]
+
+OWNERSHIP AND ACCOUNTABILITY
+ 8  End-to-End Ownership  (features/modules owned design -> deploy)                            STRONG
+    - Savings Jar backend (design -> UAT -> monorepo port); ZDD for 12 services; Facets migration of
+      4 services (6 deployments) plus pipeline/config/secret work on 7 more; observability migration; NSDL Lambda and pre-onboarding service; weir/vas/cs/txn/
+      sme as primary committer: share of merged PRs in window authored by me - bharat-vas 100%,
+      customer-service 92.1%, inventory-manager 85.7%, sme-service 69.2%; sole non-merge author on vas
+      and utils master. [V]
+
+ 9  Proactive Risk Identification                                                              STRONG
+    - 16 tech-debt tickets with measured prod evidence; security defects found by reading prod logs
+      (auth bypass, credential headers at 11,400 lines/h, fail-open mPIN, secrets at INFO); data-
+      residency finding (95 Singapore buckets; KYC still written to Singapore); dead worker since
+      2023; Lambda undeployed 8.5 months; mark-for-sync replay. [V]
+
+10  Production Monitoring & Feedback  (address within 3 h of detection)                        STRONG
+    - groundcover-driven detection in 108 prompts; first fix commit within 20 minutes of detection
+      on incidents 4, 15 and 20, RCA within 63 minutes on 25 (merges took 37 min to 24 h); built the fleet's dashboards (BHAR-811) and the DB slow-query spec. [V]
+
+11  Incident Management  (RCA + action items implemented)                                      STRONG
+    - 26 incidents handled; RCAs: weir OOM (Confluence), BHAR-963 (Jira), BHAR-912..917, ticket-body
+      RCAs; preventive follow-ups: dashboards, HPA tuning, ZDD, 14 tickets, admin utilities. [V]
+    - Gap to own: no alert/monitor was created directly from an incident yet (two recommended). [V]
+
+12  Customer Impact Awareness                                                                  STRONG
+    - Impact stated in tickets/PRs: ~3,700 employees (BHAR-649), ~350 corporates (BHAR-852), >= 5
+      customers/27 h (BHAR-963), customer unable to move balance (BHAR-822), SMS not delivered at
+      volume (BHAR-729), 1,440 corporates / INR 41.64 lakh (BHAR-924 context). [V]
+
+13  Long-Term Planning  (>= 1 feature aligned with org objectives)                             STRONG
+    - Savings Jar (CASA retention, Rs 100 Cr lien target); ZDD standard compliance; data residency;
+      fleet modernisation (Boot 4 / Java 25); auth decommission plan. [V]
+
+COLLABORATION
+14  Proactive Communication  (stand-ups, weekly plans, blockers)                               NEEDS INPUT
+    - Evidence of written proposals to leads/directors and blocker escalations (NDT, bank). [V]
+    - Stand-up leadership / weekly plan sharing: not in the sources.
+
+15  Cross-Team Interaction                                                                     STRONG
+    - QA, DevOps (44 NDT/DEV requests raised, 28 ICR change records), InfoSec (57 exceptions), PM, banks (DCB, Yes Bank,
+      NSDL), cardhost/loyalty/notification/auth teams, FE engineer, directors. [V]
+
+16  Code Reviews                                                                               MEDIUM
+    - Review loops on own PRs resolved quickly; `/review-pr` self-review gate before the human
+      reviewer; 5 stale PRs by others declined as housekeeping. [V]
+    - Peer review of colleagues' PRs: none found in the data. [NEEDS INPUT if you did]
+
+PROCESS AND EFFICIENCY
+17  Adherence to Deadlines  (>= 85% on time)                                                   MEDIUM-STRONG
+    - ZDD: all 12 sub-tasks Done within the audit window (11 Aug - 28 Sep; audit began first week of Aug); Facets cut-over on the planned Feb-Mar
+      window; 171 tickets filed with median 5.1 d to resolution; 116 of 171 (68%) completed. [V]
+    - Jar fix version moved 4 times during backend development and 4 times in product/design review (section 4.4). Due dates per ticket not analysed.
+
+18  Bug Introduction Rate                                                                      MEDIUM
+    - Self-detected regressions caught pre-prod (bedrock-iam Theme G; weir 05-15 proxy regression
+      fixed in 3 h; BHAR-907 P0 regression caught in review of txn PR #300, keyed BHAR-903). [V]  No per-feature defect count exists.
+
+19  Tool Utilisation  (Git, CI/CD, Jira, observability)                                        STRONG
+    - 318 of 328 captured commit commands carry a Jira key; branches named by key; 217 PRs through
+      CI gates; OIDC pipelines; groundcover, devops/k8s, Kong, CloudWatch used for evidence. [V]
+
+IMPACT
+20  Customer-Centric Solutions  (>= 1 UX improvement/quarter)                                  STRONG
+    - Reversal SMS, 499 variant, minor onboarding, FAQ/contact corrections in 12 locales, SMS quiet
+      hours, statement readability, verify-OTP returning an explicit verdict and 503 instead of
+      "wrong OTP" during upstream outages (BHAR-932, weir #228), Jar product. [V]
+
+21  Value Delivered  (>= 2 perf + >= 2 cost optimisations/quarter)                             STRONG
+    - Perf: Mongo N+1/indexes (BHAR-823, 10 s query), weir OOM/pooling, sme p95/p99 sweep, Kafka
+      drain, leap-auth readiness 600 s -> 20 s. Cost/resource: Datadog removal, HPA/resource tuning
+      (BHAR-774/775/776), image diets (weir deps 72 -> 47, weir image 701 -> 86 MB and vas 537 -> 79 MB in ECR),
+      CloudWatch retention, Graviton. [V]  Rupee figures: NEEDS INPUT.
+
+PROFESSIONAL DEVELOPMENT
+22  Learning & Growth  (>= 8 h/month, demos)                                                   STRONG
+    - New stacks shipped: NestJS/TypeScript product (Jar), Facets, groundcover/OTel, Spring Boot 4 /
+      Java 25, Node 24, Redis streams; system-design study vault (153+ notes); explainers produced
+      (Kafka handbook, device binding). [V]
+
+23  Feedback Incorporation                                                                     MEDIUM
+    - Review-driven redesigns: BHAR-963 write-through -> evict after the reviewer's findings;
+      transaction #300 P0 fix before merge; readiness list reversed on evidence (UCS); manager
+      redirect from Mongo instrumentation to groundcover dashboards accepted (06-01). [V]
+    - Manager feedback items from 1:1s: you to supply. [NEEDS INPUT]
+
+24  Mentorship                                                                                 NEEDS INPUT
+    - Artefacts for others exist (skills, docs, contracts for FE). Instances of guiding juniors: you
+      to supply.
+
+VALUES (20% each)
+  Customer First  - production ownership and impact statements (KPIs 10-12). STRONG
+  Innovation      - new product backend; AI-assisted review/raise tooling built for the team (adoption by others NEEDS INPUT). STRONG
+  Bias for Action - 37-min and 6-h production fixes; director mail -> ticket tree in 6 days. STRONG
+  Ownership       - self-assigned Jar BE task, created all programme ticket trees, owned fleet. STRONG
+  Integrity       - evidence-first tickets, "do not change prod code to satisfy a test", tech debt
+                    filed rather than hidden, honest unresolved list. STRONG
+
+================================================================================
+9. GROWTH VERSUS THE 2023-24 SDE1 KRAs
+================================================================================
+2023-24 (SDE1, 4 goals, weightage 40/30/20/10): Utkarsh module development; Bharat projects
+(Risk Engine, SME, VAS, WEIR, NSDL) as contributor; ad-hoc changes and production issue
+resolution; code reviews / KT / CI-CD / Hypertest POC. Self-rating then: "2 - Exceeds Expectations".
+
+What changed in this window [V]
+  Scope        2023-24: features on 4-5 services inside one team.
+               2025-26: 25 repositories, 12+ production services, two business lines (Bharat +
+               DCB/OneApp), 9 repos first touched this year, 5 new services.
+  Ownership    Then: "took primary ownership of BFF, customer, transaction services" (Utkarsh).
+               Now: created and owned fleet-wide programmes (Facets, observability, ZDD, SDLC) and
+               an entire new product backend; sole committer on several default branches.
+  Architecture Then: participated in design discussions (Risk Engine schema/class structure).
+               Now: authored designs (Jar lien/CAS model, drain lifecycle, observability stack),
+               wrote fleet proposals to leads/directors, reviewed an org standard.
+  Production   Then: monitored with Datadog, fixed ad-hoc issues.
+               Now: 26 incidents investigated (7 strongly evidenced), 4+ written RCAs, 14 preventive tickets;
+               replaced the monitoring stack;
+               detection from logs/traces; money-movement recovery utilities.
+  Risk/compliance  Then: not a theme.
+               Now: RBI data residency, PCI/UIDAI log hygiene, auth defects found proactively,
+               57 audited exception requests, Yes Bank audit closures.
+  Cross-team   Then: FE, DevOps, PM within the team.
+               Now: banks (DCB, Yes Bank, NSDL), InfoSec, directors, QA, FE, 4+ sister teams,
+               DevOps via 44 formal requests and 28 change records.
+  Volume       Default-branch commits +16% YoY aggregate (sme 2.95x, weir +67%, txn +60%,
+               niyo-nsdl-pb-cs +116%, utils 2.1x); PRs merged in transaction 11 -> 30 (2.7x);
+               plus ~210 commits of Savings Jar work awaiting release (and 48 on the two Bharat Facets trunks).
+
+================================================================================
+10. KEKA ANNUAL REVIEW - SELF-ASSESSMENT ANSWERS (ready to paste)
+================================================================================
+Review form: "Review Form for Kunal Ladhani (Annual Performance Review)", Keka, 06 Oct 2026; reporting
+manager Rakshith D. Five questions, each with a free-text "Performance" box and an attachment slot.
+Answers below follow the form's guidelines: objective, about consistent performance rather than
+single events, each point backed by a specific example, and ending on growth. Every number traces to
+sections 2-7 and 5a. Text in [square brackets] is for you to fill in or delete before submitting.
+
+Suggested attachments (prepared in the same folder):
+  Q1 and Q2 -> Keka-Attachment-1_Achievements-and-Evidence.pdf
+  Q3, Q4 and Q5 -> Keka-Attachment-2_Focus-Areas-and-6-Month-KPIs.pdf
+  Do not attach the full SDE2-Promotion-Case PDF as it is: it holds prep notes (sections 11-12), the
+  promotion and hike ask, secret names and open security gaps. Share a redacted copy only if asked.
+  A paste-ready copy of these answers without line wraps is in Keka-Answers_paste-ready.txt.
+
+--------------------------------------------------------------------------------
+Q1. Achievements from Last Year
+--------------------------------------------------------------------------------
+Between October 2025 and October 2026 my role grew from delivering features on a few Bharat services
+to being the primary engineer for the day-to-day health and evolution of the Niyo Bharat backend fleet (Yes Bank prepaid and
+NSDL programmes), while also building the backend of a new product for DCB. The output was steady
+across the year rather than concentrated in a few months: I resolved Jira work in every month of the
+period, merged 1,359 commits to the default branches of 16 repositories (25 repositories touched in
+all; 16% more than the previous year), merged 217 pull requests, resolved 236 Jira issues as assignee
+(146 engineering tickets, plus 57 InfoSec gate-exception and 33 DevOps requests) and raised 171
+tickets. [Optional, your call: one line on AI-assisted development, e.g. "Much of this code was
+written with an AI coding assistant; the design, verification and review were mine."]
+
+My most significant accomplishments, and what they did for the team and the organisation:
+
+- Zero-downtime deployments for 12 Bharat services (Jul-Sep 2026). I turned the director's
+  zero-downtime mandate into a 12-service programme (BHAR-865, sub-tasks BHAR-866..877), implemented
+  it on every service (graceful shutdown, readiness/liveness/startup probes, Kafka/SQS drain, rolling
+  updates with maxUnavailable 0, topology spread, HPA, Facets settings) and closed it on 28 Sep 2026,
+  within the compliance-audit window. Measured on 8 Oct: 0 of the last 38 production rollouts caused
+  a caller-facing 5xx.
+- Platform migration and observability (Oct 2025 - Jul 2026). I migrated four services
+  (agent-onboarding, the NSDL pre-onboarding API and worker, inventory-manager, the SME API and
+  worker) onto Facets-managed EKS on Graviton in the x2-core account, with secrets moved to AWS
+  Secrets Manager and OIDC-based pipelines, and wrote the team's migration pages on Confluence. I then
+  moved the fleet from Datadog to Prometheus, OpenTelemetry and groundcover and built groundcover
+  dashboards for all Bharat services (BHAR-738, BHAR-785, BHAR-811). From May onward I
+  diagnosed most production issues from that data.
+- DCB Savings Jar backend (Jun-Oct 2026). I owned the backend of a new goal-based savings product
+  built on bank liens, from PRD review to UAT (details in Q2). It supports the CASA-retention goal in
+  the PRD (Rs 100 Cr under lien within six months of launch). Release is scheduled for 20 Oct 2026.
+- Production ownership. I investigated and resolved or mitigated 26 production issues, with written
+  RCAs for the larger ones, including a P0 on the SME corporate portal with the fix merged in under
+  6 hours (BHAR-649) and an NSDL
+  Lambda that had silently stayed on an old build for 8.5 months, restored in 28 hours (BHAR-713).
+
+A project with substantial impact, and why it worked: the zero-downtime programme. It succeeded
+because I started from a written gap analysis against the Confluence standard instead of patching
+services one by one, split it into one ticket per service so progress was visible, and verified every
+change in the rendered pod specs rather than in configuration. That verification caught real traps:
+Facets silently drops camelCase settings on our deployment flavour and fixes probe failureThreshold
+at 10, so a "15-second" probe was really 50 seconds. I wrote these findings into the documentation
+of each affected repository and, separately, posted a measured correction to the org standard's
+Kafka shutdown guidance, so the next engineer does not repeat them.
+
+Alignment with my development goals: in 2023-24 my goals were feature delivery as a contributor (Utkarsh modules and Bharat services)
+and ad-hoc production support. This year I set out to work at system level: make design decisions
+(the Jar money model, the drain lifecycle, the observability stack), run fleet-wide standards, operate
+from evidence, and coordinate on bank integrations and directly with QA, DevOps and InfoSec. These are the expectations
+in Niyo's SDE2 KPIs, and I worked at that level in every quarter: Facets migration (Q4 2025), inventory-manager auth
+rewrite and domain change (Q1 2026), observability migration, weir OOM fix and Jar design (Q2 2026),
+zero-downtime rollout, Jar money core and data-residency work (Q3 2026).
+
+--------------------------------------------------------------------------------
+Q2. High-Impact Items you are proud of?
+--------------------------------------------------------------------------------
+1. DCB Savings Jar backend - the contribution I am proudest of (backend owner).
+   It was my first time owning a regulated money-movement product from PRD to UAT. I self-assigned
+   the backend task on 17 Jun 2026, designed the Mongo schema and APIs from the PRD, broke the work
+   into five sub-tasks (all Done by 8 Jul) and built it across four repositories: a ~7,400-line NestJS
+   module backed by ~9,800 lines of tests, 14 BFF routes, lien-API extensions in dcb-connector, and
+   the SQS and EventBridge infrastructure specifications that DevOps executed (NDT-622, NDT-698).
+   The hard part was correctness on a money path. DCB's answers changed the lien model twice (one
+   lien per jar, then one per customer, then back to one per jar), so I rebuilt the money-operation
+   core on an optimistic-concurrency executor shared by the API, replays and retries, with
+   idempotency keys and bank-first ordering, designed so that a retry cannot move money twice.
+   I was the backend point of contact across the cross-functional loop: API contracts, Postman collections and 14 sequence diagrams
+   for the frontend engineer, product decisions with the PM (the 30-day cleanup cron removed, the
+   Rs 500 minimum balance, part-paid instalment rules), answers to QA (27 bugs filed, 18 of them
+   frontend; I answered the three assigned to me the next day; 24 are now Ready for QA - Prod), and clarifications on DCB's lien behaviour [add the bank contacts and key meetings].
+   Outcome: the backend task has been Ready for QA - Prod since 11 Aug; in UAT the reminder and
+   missed-instalment jobs ran 16 of 16 and 15 of 15 days with zero errors, and the read APIs respond
+   at a p95 of 25-58 ms. The story is in product/design review for the 20 Oct release.
+
+2. Ending the weir restart loop (the initiative with the clearest measured outcome).
+   weir, the customer-app gateway, restarted every ~75 minutes. I found five separate root causes
+   (an HTTP client created per request, two context libraries leaking memory, no V8 heap cap,
+   un-awaited Redis callbacks, an aggressive heap-snapshot threshold), fixed them in May 2026
+   (BHAR-783, PR #223) and published the RCA on Confluence. Outcome measured on 8 Oct: 0 restarts and
+   0 OOM kills across the entire 91 days of retained data, peak memory at 7.9% of the limit, and one
+   pod that ran 66 days without a restart, starting three days after the RCA was published. Later dependency work
+   cut the weir image from 701 MB to 86 MB. I am proud of it because it was fixed at its causes, not
+   by raising the 3 GiB memory limit, and the result is measured rather than assumed.
+
+3. Production issues with direct customer or money impact.
+   - BHAR-822: a customer could not move a remaining balance because a decommissioned bank host
+     returned 504; fix merged 37 minutes after the ticket was raised.
+   - BHAR-907: inward remittances stuck IN_PROGRESS and refunds stranded; the recovery sweep had been
+     failing silently since 2023. I added recovery and status APIs that replaced manual database
+     edits, and fixed the retry ladder so a failing record stops instead of retrying forever.
+   - BHAR-967 (RCA on BHAR-963): customers forced to log in again every few minutes after re-binding
+     a device; RCA posted 63 minutes after the report and a fix merged within a day (in UAT; production
+     effect not yet measurable).
+
+4. Security and compliance problems, most found by reading production logs.
+   I found and fixed issues that had not been ticketed: an authentication weakness in weir, the
+   customer-app gateway; credential headers logged in plain text (9,283 lines an hour in a 12 Aug
+   production sample; today 0 unmasked values in 1.1 million lines a week); service secrets logged at
+   INFO in transaction. I also found that a Singapore bucket used for customer KYC assets was still
+   receiving writes and filed it for a data-residency review (BHAR-962), and fixed Yes Bank's prepaid
+   audit points in production the same day the tickets were raised (BHAR-942, BHAR-944).
+
+How this influenced the team and organisation: the Facets migration guides on Confluence are the
+team's reference for cluster names and hostnames; the groundcover dashboards cover every Bharat
+service and are open to the whole team for production investigations; the 16 evidence-backed
+tech-debt tickets I filed give the team a measured backlog instead of anecdotes; and I adapted an
+AI-assisted pull-request review and raise workflow for our Java and TypeScript repositories and
+shared it with the team.
+
+--------------------------------------------------------------------------------
+Q3. What were the misses that you can do better in coming year?
+--------------------------------------------------------------------------------
+1. Savings Jar is not in production yet, and I accepted an early date without first confirming the
+   bank's lien behaviour. The first target (30 Jun) was under two weeks after a from-scratch start,
+   and the release moved four times during backend development, partly because DCB's answers on lien
+   handling changed the design twice.
+   Lesson: confirm external-partner behaviour (bank APIs, error codes) before committing to a date,
+   and plan in releasable slices.
+   Plan: for every external integration, a contract-confirmation step with the partner before
+   estimation, and estimates with an explicit buffer for partner-driven change.
+
+2. Too much work in progress, and work finished on branches that did not reach production.
+   At review time 39 pull requests I authored were open. Examples: the Jar PR (149 commits, opened in July)
+   is too large to review in one pass and is still open; the auth-service correlation-id fix (BHAR-910) passed a UAT soak in September but
+   is not merged; the bharat-vas dead-code removal and the shared-client log-masking change are open.
+   Lesson: value is delivered when it is merged and deployed, not when it is coded.
+   Plan: no more than 10 open PRs at a time, smaller PRs, active follow-up with reviewers, and closing
+   or declining stale PRs every week.
+
+3. I fixed incidents but did not turn them into alerts.
+   No new alert or monitor came out of this year's incidents (the BHAR-963/967 RCA recommended a
+   device-binding error alert; there is still no database-latency monitor). Several problems were
+   detected weeks or years late: a notification worker dead since 2023, push notifications that never
+   delivered (BHAR-929), and a UCS balance endpoint that failed for 44 days.
+   Plan: every RCA closes only when a monitor exists, plus SLO alerts on all production services.
+
+4. One of my releases caused production defects, another needed a same-day follow-up fix, and tests
+   often came after the code.
+   The reversal-SMS release showed three defects in production the day after launch (fixed the same
+   day), and my weir Datadog-removal change needed a same-day follow-up fix to the proxy middleware.
+   The pipelines I maintain, like most Bharat repositories, do not run tests in CI, and I back-filled
+   tests for 10 already-shipped tickets in September (7 of them my own changes) instead of writing
+   them with the change. I also needed 57 InfoSec gate-exception requests (25 for urgent production
+   fixes, 16 for scanner false positives or design exceptions, 16 for migrations or repositories
+   under maintenance), all approved through the InfoSec process; the miss is that recurring findings
+   were not fixed at source.
+   Plan: tests in the same PR as the change, test execution and coverage reporting switched on in CI,
+   and repositories kept green so exceptions become rare.
+
+5. I reviewed far less than I wrote, and my knowledge sharing was written rather than in sessions.
+   I relied heavily on reviews from my lead, but reviewed few of my colleagues' pull requests and ran
+   no formal KT sessions this year; the migration guides, the RCA and the repository docs were my main
+   form of sharing [edit if you did reviews, KT or interviews, and then also edit attachment 2]. For an SDE2 role this
+   is the most important gap to close.
+   Plan: regular reviews of teammates' PRs and three KT sessions in the next six months (see Q4 and Q5).
+
+6. The platform migration is unfinished.
+   Six services (customer-service, weir, bharat-vas, transaction, ledger, UCS) still run on the legacy
+   cluster, whose Kubernetes version leaves standard support on 2 Dec 2026, and about 136 of my
+   commits, mostly maintenance and clean-up work, went in under a generic placeholder key (BHAR-200)
+   instead of their own tickets, which hurts traceability.
+   Plan: a migration plan for the remaining six services and a real ticket for every change.
+
+A common factor behind items 2-4: I ran production support, the fleet programmes and the Jar build
+in parallel, and prioritised shipping fixes over closing the loop (merging, tests, alerts).
+[confirm or edit in your own words]
+
+--------------------------------------------------------------------------------
+Q4. Focus Areas for the Coming Year
+--------------------------------------------------------------------------------
+Key priorities:
+1. Ship and stabilise Savings Jar in production: own the launch, the post-launch metrics and money-
+   movement correctness (bank and ledger divergence alerts, replay and retry safety), then design
+   Phase 2 (auto-debit) with the PM.
+2. Finish the Bharat platform migration: move the remaining six services to Facets, right-size CPU and
+   memory requests against measured usage (weir uses 10.6% of its CPU request, ledger 2.3%, while four
+   Facets services use more memory than they request), remove Datadog leftovers and replace the Bharat
+   Lambdas on end-of-life runtimes.
+3. From dashboards to alerts: SLOs and alerts for 5xx rate, restarts and OOM, database latency and
+   auth errors on every production Bharat service, so issues are found in minutes, not weeks.
+4. Close the open security and compliance items: Singapore KYC writes (BHAR-962) and the UAT bucket
+   move (BHAR-934), OTP binding (BHAR-933), PII masking in shared clients (utils PR #226), and
+   completing the credential-hygiene follow-ups with InfoSec.
+5. Engineering quality: tests run in CI with coverage, starting with the 12 zero-downtime services, at least 70%
+   coverage on new code, smaller PRs and a work-in-progress limit.
+6. Growing into SDE2: review teammates' pull requests every week, run KT sessions (Facets and zero-
+   downtime runbook, groundcover debugging, the Jar money model), mentor newer engineers, and write a
+   reviewed design document before building any change larger than one sprint.
+
+How I will approach new challenges: measure in production before and after every change, agree the
+design and external contracts before writing code, and deliver in small releasable increments.
+
+Skills I intend to build: design of distributed money flows (idempotency, reconciliation, sagas),
+Spring Boot 4 and Java 25 virtual threads for the Java fleet, Kubernetes reliability engineering (SLOs,
+capacity planning), and clear written communication with banks and other external partners.
+
+--------------------------------------------------------------------------------
+Q5. Any clear measurable KPIs for next 6 months
+--------------------------------------------------------------------------------
+Window: 9 Oct 2026 - 31 Mar 2027. Baselines measured on 8 Oct 2026 (Jira, Bitbucket, groundcover,
+AWS). Format: KPI - baseline -> target - deadline. Targets that depend on others: 1 (product/design
+sign-off, review of the Jar PRs, release train), 2 and 10 (DevOps capacity), 4d (DevOps S3 access
+logging and the owners of the upload path and the replica), 5 (sprint priorities agreed with my
+manager), 7 (team agreement to run tests in CI).
+
+1. Savings Jar in production - built and UAT-tested; story in product/design review; Jar PRs #681,
+   #755, #316 and #555 open without a human review yet; release train 3.93.0 on 20 Oct -> PRs merged
+   and live in the 20 Oct train or, at the latest, the following train [confirm the date]; then 0
+   P0/P1 money-movement defects in its first 90 days and no bank/ledger divergence left unresolved
+   for more than 24 hours.
+2. Bharat services on Facets - 9 of 14 deployments in the Bharat namespaces; 6 services still on the
+   legacy cluster (customer-service, weir, bharat-vas, plus transaction, ledger and UCS in prod-platform)
+   -> migration plan agreed with DevOps by 31 Oct 2026, at least 3 services moved by 31 Dec 2026, all 6
+   moved by 31 Mar 2027.
+3. Alerting coverage - 2 Bharat monitors exist (fleet 5xx, SME heap), none created from an incident;
+   no database-latency monitor -> restart/OOM and database p99 alerts on all 23 production Bharat
+   workloads where they apply, 5xx (health-probe paths excluded) and auth-error alerts on the HTTP
+   services, by 31 Dec 2026; 100% of RCAs closed with a monitor.
+4. Error noise and data issues (by 31 Jan 2027):
+   - agent-onboarding ERROR lines: 49,873 a week -> under 1,000 a week (BHAR-971)
+   - auth-service log lines without a correlation id: 65.6% -> under 5% (BHAR-910; target confirmed two weeks after
+     the merge)
+   - sme-api readiness 503s: 3,522 in 30 days -> under 100 in 30 days
+   - new objects landing in the Singapore customer bucket: ~300-630 a day (writer not yet identified)
+     -> 0 (BHAR-962)
+5. Tech debt - 16 evidence-backed tech-debt tickets, 0 Done -> at least 10 Done by 31 Mar 2027.
+6. Work in progress - 39 open PRs authored -> no more than 10 open at any time and none older than 30
+   days (excluding PRs blocked on a bank), from 31 Dec 2026.
+7. Test discipline - most Bharat repositories build with tests skipped (a team convention) and some
+   existing suites fail; coverage is not measured -> tests and coverage reporting in CI for the 12
+   zero-downtime services by 31 Mar 2027, with at least 70% coverage on new code.
+8. Security gates - 57 InfoSec exception requests in the past year (34 of them in the Nov-Dec 2025
+   migration wave) -> no more than 10 in the next six months, including the KPI 2 migration builds, by
+   keeping repositories gate-green and agreeing standing suppressions for known false positives.
+9. Incident response (SDE2 rubric) - Jira has no P0/P1 field (all 19 bugs this year are Medium);
+   BHAR-649, the one issue called a P0, had its fix merged 5h48m after the ticket -> a severity
+   recorded on every production issue, P0 fixed in production within 4 hours and P1 within 1 day.
+10. Right-sizing - legacy services request far more CPU than they use (weir 500m requested vs 53m p95;
+    ledger 200m vs 4.7m), while four Facets services exceed their memory request -> every Bharat
+    workload's requests set between 1.5x and 2x of its p95 usage (so p95 stays below the HPA targets
+    of 70% CPU and 80% memory), limits above 30-day peaks and no new OOM kills, by 31 Dec 2026.
+11. Collaboration and mentoring - reviews of others' PRs not tracked; no formal KT sessions recorded ->
+    a review on every teammate PR in the Bharat repositories and at least 2 teammate PR reviews a week
+    across Bharat, DCB and shared repositories, 3 KT sessions by 31 Mar 2027, and a reviewed design
+    document for every change larger than one sprint.
+
+================================================================================
+11. WHAT ONLY YOU CAN ADD (gaps the sources cannot fill)
+================================================================================
+Fill these in before submitting; each one upgrades a MEDIUM or NEEDS INPUT item above.
+  1. Savings Jar stakeholders: names and dates of DCB bank discussions (lien model, ER055, OTP/RMN
+     issue), PM/design/business meetings, and 2-3 concrete examples of guiding the FE engineer
+     (what you unblocked, how often you paired). Any WhatsApp/Chat/email thread or meeting invite
+     is enough evidence.
+  2. Mentorship and KT: anyone you onboarded, KT sessions delivered, interview panels, juniors you
+     guided (KPI 24). None is recorded in Jira/Confluence/git.
+  3. Stand-ups and planning: whether you run/lead stand-ups or weekly planning for Bharat (KPI 14).
+  4. Business numbers: Datadog licence saving; infra cost delta from Graviton/HPA/right-sizing;
+     customer counts behind BHAR-649/822/879/963; Jar launch KPIs once live.
+  5. Production release confirmations: whether the 20 Oct 2026 Jar release (3.93.0) happened; prod
+     deploy dates for BHAR-910 and BHAR-934/962.
+  6. Manager/peer feedback you acted on this year (KPI 23).
+  7. Hike expectation: the number you want, and any market/band context.
+  8. Decide whether to mention AI-assisted development explicitly. ~40% of your commits since late
+     June carry a Claude co-author trailer and you built the team's review/raise tooling around it;
+     framed as tool adoption (KPI 19, Innovation) it is a strength, but say it in your own words.
+  9. Pre-empt these audit questions (a reviewer or InfoSec may ask; answer them before they do):
+     rotation status of every credential found in git or logs (utils/transaction/weir log leaks,
+     agent-onboarding ASM payload logged at INFO, bedrock tenantKey in git history, Jar
+     LOYALTY_ENGINE_API_KEY, weir test fixture); approval record for the temporary manual YBL SOR
+     endpoint and for beta signing with the prod PSK; the BHAR-962 compliance position and who writes
+     the ~500 Singapore objects/day; removal of the "TEMPORARY" Jar IO-logging interceptor and CKYC
+     plaintext INFO logs before prod; whether nsdl-pb-cs `beta` config points at prod Atlas/KMS; real
+     Jira keys for the ~136 commits filed under the BHAR-200 placeholder.
+ 10. Optional before/after production metrics (restart counts, p95 latency, 5xx) are being pulled
+     from groundcover/devops at the time of writing; see section 5a if present, otherwise add from
+     the groundcover dashboards you built.
+
+================================================================================
+12. METHOD AND CAVEATS
+================================================================================
+  - Window 2025-10-01 .. 2026-10-07. Git author matched by exact email; `git fetch --all --prune`
+    run on every clone before counting. Three commit counts are given because they measure
+    different things: default-branch (shipped to trunk), all-refs (includes release-pending and
+    cherry-pick duplicates), unique-subject.
+  - Bitbucket PR authorship from `author.account_id`; 6 of the 217 merged PRs (txn #280/#281/#309/
+    #310, cs #291, ledger #129) were opened by me but contain only another developer's commits -
+    cite 211 if asked for PRs containing my code.
+  - Default-branch counts are 0 by construction for repos that deploy from a long-lived side branch
+    (leap-auth `master-bharat-facets`, bedrock-iam `prod-BHAR-654-bharat-facets`) or whose work is
+    release-pending (Savings Jar repos); the effective-trunk figures are given alongside.
+  - Jira "assignee was" (236) is a ceiling and "assignee =" (165) a floor; 71 issues are now assigned to others (46 to
+    QA for verification) after my part [I]. Bug durations are dominated by QA batch-closure dates; use the
+    fix-merge times quoted. No P0/P1 priority values exist in BHAR; "P0" appears only in free text.
+  - BHAR-200 is a generic placeholder key used on many unrelated branches; it is never cited alone.
+  - Exception requests prove gated production deploys happened; the approval date is not the
+    deploy date. ICR change records (45 assigned per live Jira, 28 reported) are release approvals.
+  - Lines-changed totals include lockfiles and generated trees (weir `.agents/` add-then-remove,
+    package-lock churn); per-repo hand-written figures are quoted where the report separated them.
+  - Confluence page-version history was not retrievable; "contributor" means CQL contributor.
+  - Claude Code history covers May-Oct 2026 only; Oct 2025 - Apr 2026 rests on git, Jira,
+    Confluence and your April 2026 write-up. 17 days (21 Aug - 6 Sep 2026) have no recorded
+    activity in any local source.
+  - Do not repeat stale figures from the April 2026 write-up: "4,100+ commits across 14 repos"
+    (sums to 4,070 across 16), "94% coverage" (unreproducible), "zero downtime" (never measured),
+    "sole developer" (true only for agent-onboarding), "led 3 Spring Boot migrations".
+  - Before/after counts for CVEs and test suites (e.g. utils 462 -> 0, weir 174 -> 354, leap-auth
+    183 -> 155) are quoted from commit and PR text; only the UCS OSV rerun and dcb-connector's 19
+    tests were independently re-executed. PR counts are PRs merged in the window; nsdl-pb-cs #82 was
+    opened 2025-09-23.
+  - Everything quoted from session logs about outcomes (test counts, "merged to prod") is marked
+    [I] unless a commit, PR or ticket confirms it.
+
+================================================================================
+APPENDIX A. PER-REPOSITORY EVIDENCE (themes with ticket keys; full detail per repo on request)
+================================================================================
+customer-service (208 master commits, 35 PRs): ZDD + k8s hardening (BHAR-866, 42 commits); SCA gate
+  + secrets hygiene (BHAR-570/572/573/574/698/718/896/934); AWS SDK v1->v2 + S3 Singapore->Mumbai
+  (BHAR-896/934/962); minor onboarding with guardian (BHAR-834); YSE decommission handling
+  (BHAR-806/822/937); Rs.499 variant (BHAR-849); observability/log hygiene (BHAR-786/698/718/574/812);
+  s2s/domain/auth/levy/fee changes (BHAR-200/600/573/574/663/681/718/942); CI/CD; test repair
+  (18 new test files); CKYC (BHAR-829, PR #275 open); SIM binding (BHAR-935, PR #288 open).
+sme-service (192, 27 PRs): Facets migration + config/secret externalisation (BHAR-573/574/578/572/
+  649/721); API re-architecture auth/nauth/wb split, JWT-Visionary, API-key hardening, refresh-token
+  API, Karza->civic-data-hub IFSC, legacy removal (BHAR-573/784/767/780/786/608/751); ZDD (BHAR-877,
+  PR #767); SCA/secret-scan hygiene; money-movement controls + WB features (BHAR-852/834/837/808/700);
+  production fixes + perf (BHAR-721/879/649/823); notification v2 (BHAR-750, PR #743 open).
+bharat-vas (149, 25 PRs): ZDD + Node 24 + dependency diet (BHAR-868, #505); Secure-SDLC/secrets/SCA
+  (BHAR-663/573/589/868/823); AWS SDK v2->v3 (BHAR-663, #494-#496); Datadog->Prometheus/OTel/log
+  hygiene (BHAR-779/780/696/707); Mongo 8 + query perf (BHAR-778/823); k8s resources/HPA (BHAR-774);
+  statement changes (BHAR-593/600/592/616/588, #484-#488); SMS quiet hours (BHAR-731); UAT S3
+  migration + fail-closed statement upload (BHAR-934, #512); dead-code removal (#506 open); CI gate
+  (BHAR-930, #507 open); Facets attempt (BHAR-569, 106 commits, superseded).
+weir (139, 29 PRs): ZDD + k8s hardening (BHAR-867, #226); runtime/toolchain modernisation (BHAR-867/
+  706/663); security defects fixed + OTP hardening (BHAR-932/933/944/963); production stability
+  Apr-May (BHAR-706/707/700/783/775/788); SCA/SDLC compliance; test rehabilitation (174 failing ->
+  354 passing); observability; platform migration/IRSA/domains (BHAR-934 #234); YES Bank content
+  (BHAR-942, #235/#238); SIM binding (BHAR-935, #232 open).
+transaction (128, 30 PRs): ZDD (BHAR-871, #299/#302); money-path incident recovery (BHAR-907 (re-filed from BHAR-903)/937,
+  #300/#301/#304); reversal SMS (BHAR-861, #295/#296/#298/#306/#307); observability/log hygiene
+  (BHAR-746/787/800/699/719); security/secrets/SCA (BHAR-685/834/571/764); integration/API changes
+  (BHAR-597/716/759/611/612/578); test uplift (BHAR-486/716/861, 25 new classes); notification v2
+  (BHAR-764 #292, BHAR-898 #303, open); SOR manual endpoint (#312 open); Boot 4.0.8 on branch.
+inventory-manager (106, 6 PRs): Facets + CI/CD rewrite (BHAR-574/636/573/664/741/742, ~80
+  commits, #57 122 files); auth rewrite (JWT-Visionary + S2S); ZDD (BHAR-876, 25 commits, #63/#64);
+  SCA; Mongo perf (BHAR-823, #59); observability (BHAR-742/876).
+bharat-agent-onboarding (102, 7 PRs): Facets + config externalisation (BHAR-575/574/608/635/636);
+  secrets to ASM (BHAR-575/580/569/566); app-level ZDD (BHAR-872, #106, 13 tests); image/dependency
+  slimming; SCA (4 CRITICAL); observability (BHAR-740/575/971); agent-invite edit API (BHAR-756/757,
+  #104); idempotent consumer + prod error-volume fix (BHAR-971, #108 open); Boot 4/Java 25 branch.
+niyo-nsdl-pb-customer-service (97, 16 PRs): Facets/Graviton (BHAR-566, #82); secrets + gates
+  (BHAR-566/575/608/615/873); internal sync API (BHAR-615/620); observability (BHAR-741); ZDD
+  (BHAR-873, #102/#103); Mongo perf (BHAR-823, #101); worker reliability.
+unified-connectivity-services (65, 10 PRs): ZDD app + cluster (BHAR-869, #77/#78, 30 commits); Yes
+  Bank CKYC (BHAR-829, #75 open, 37 commits); SCA gate (120 OSV findings); CI/CD OIDC/ECR migration
+  (BHAR-849/829); Datadog/New Relic -> Prometheus/OTel (BHAR-200/701/746/763); manifest hardening +
+  2026-05-11 prod pod incident (BHAR-763, #69-#71); Rs.499 variant (BHAR-849, #76); docs (BHAR-902).
+ledger-service (46, 7 PRs): ZDD (BHAR-870, #136/#137); SCA floors (BHAR-700/747/610/870); OTel +
+  Prometheus (BHAR-700/747/746); HPA/resources (BHAR-776/746); CI/CD repair; Facets branch (BHAR-572
+  unmerged); Kafka topic-creation/SQS removal (BHAR-610/746).
+nsdl-pb-customer-service (41, 5 PRs): BHAR-713 outage fix (#86/#87); CI/CD + SDLC + secrets to ASM
+  (BHAR-629/566, #82); BC registration error handling (BHAR-635, #84/#85); BHAR-971 RCA + fix
+  (PR #92 open); Boot 4.1.1/Java 25/S3 SDK v2 on the same branch (25 commits).
+utils (36, 6 PRs): PII/secret log hygiene in shared bank clients (CVV, Aadhaar, JWT, partner
+  secrets) with wire-contract tests (#226 open); Pipelines OIDC + ECR move + Maven mirror + fail-
+  closed S3 deploy guard; SCA (462 Trivy -> 0); CKYC client (BHAR-829, #223 open, 16 review
+  comments); levy-client (#227, declined 2026-10-08); ims-connector Java 11 -> 17.
+leap-auth-service (29 on trunk, 3 PRs): ZDD (BHAR-875, #12; readiness 600 s -> 20 s); BOM/CVE floors
+  (183 -> 155 artefacts); CI/CD OIDC + Central 429 + gitleaks (#15); test repair (50 failing -> 0 of
+  224); BHAR-910 correlation ids + credential-leak fix (#13 declined, re-raised as draft #16, UAT-
+  soaked); BHAR-967 device-binding prod bug (#14).
+bedrock-iam (19 on trunk, 2 PRs): ZDD drain (BHAR-874, #47, 20 tests); SCA (250 Trivy); secrets
+  removal (#48); CI/CD hardening; dead deploy-path deletion; docs.
+dcb-opb-onboarding / dcb-opb-bff / dcb-connector / dcb-master: Savings Jar (section 4.4).
+civic-data-hub, niyo-nsdl-pb-lambda, s3-config-deployer, support-service, nsdl-pb-cron-lambda,
+pdf-convertor, lambda-java: section 4.11.
+
+================================================================================
+APPENDIX B. JIRA LISTS
+================================================================================
+A.1 JIRA ISSUES RESOLVED (assignee was Kunal, resolved 2025-10-01 .. 2026-10-08): 236 issues
+
+
+  [BHAR-349] Niyo Bharat Tech Debit  (121)
+  BHAR-578   Task               2025-10-14 Update Yes Bank client-id and client-secret values in SME and TXN services
+  BHAR-580   Task               2025-11-05 Change Long-codes domain and get API keys whitelisted
+  BHAR-429   Task               2025-11-05 Update EOL services to latest LTS version.
+  BHAR-597   Task               2025-11-21 Expose virtual account wallet info API
+  BHAR-600   Task               2025-12-02 Expose Registeration Fee collection API from customer-service
+  BHAR-608   Task               2025-12-23 Update DELETE to POST Http method
+  BHAR-620   Task               2026-01-09 Add a flag for internal-sync for Niyo Nsdl PB Service
+  BHAR-615   Task               2026-01-09 create API to internally sync onboarded customers 
+  BHAR-649   Production Issue   2026-01-23 Employee Downlod issue in SME prod
+  BHAR-629   Task               2026-01-27 NSDL-PB-CUSTOMER-SERVICE fix SDLC issues
+  BHAR-599   Bug                2026-01-27 Bharat Agent - Invite the agent using WB
+  BHAR-603   Bug                2026-01-27 Bharat Agent - While uploading the communication address CORS error is occuring
+  BHAR-622   Bug                2026-01-27 Bharat Agent - After completion of Digio KYC fetching the customer details from Digio 500 internal server issu
+  BHAR-606   Bug                2026-01-27 NSDL -> Fetch the customer details and send the trigger SMS -> "Endpoint request timed out"
+  BHAR-653   Task               2026-02-03 NSDL app version change to 211
+  BHAR-679   Task               2026-03-26 Change domain for all bharat service
+  BHAR-636   Task               2026-03-26 Resolve SDLC issues for inventory-manager service and update to new bharat-domain for nsdl service
+  BHAR-664   Bug                2026-03-26 UAT IMS - Search by using KIT number - record not found error is occuring
+  BHAR-666   Bug                2026-03-26 UAT IMS - Bulk Transferring the KITs from WB to cat-A agent not working. User not found error is occuring
+  BHAR-667   Bug                2026-03-26 UAT IMS - generate the YBL KITs
+  BHAR-668   Bug                2026-03-26 UAT IMS - Cat "A" agent accepted the KITs from App. But KITs are not assigned to agent
+  BHAR-671   Bug                2026-03-26 UAT IMS - Transferring the individual KITs using NEW WB not working but in old WB is working
+  BHAR-673   Bug                2026-03-26 UAT IMS - cat"A" transferring and accepting the KITs to cat"B" agent - But the KITs not assigned to cat"B" age
+  BHAR-674   Bug                2026-03-26 UAT – IMS Issue: While onboarding a customer, the assigned NSDL KIT (000016001313) was mapped to the customer 
+  BHAR-678   Task               2026-03-26 Change of cardhost API method from DELETE to PATCH
+  BHAR-584   Task               2026-03-26 Removal of Insurance & Billpay related kafka topic listeners from SME
+  BHAR-566   Task               2026-03-31 Move Niyo Bharat microservices to Graviton cluster, deploying through facets.
+  BHAR-689   Task               2026-04-03 Enable OpenTelemetry Auto-Instrumentation for Bharat services
+  BHAR-662   Task               2026-04-03 bharat-weir SDLC pipeline fixes
+  BHAR-610   Task               2026-04-03 Remove createOrModifyTopics from ledger-service
+  BHAR-635   Task               2026-04-13 NSDL Bank capture error message for BC Agent Registration API
+  BHAR-663   Task               2026-04-13 bharat-vas SDLC pipeline fixes
+  BHAR-716   Task               2026-04-14 Migrate IFSC and Pincode APIs to Civic-data-hub APIs in transaction & weir service
+  BHAR-707   Task               2026-04-15 Bharat VAS - Error Log, 5XX, 4XX, p95 and p99 fix
+  BHAR-706   Task               2026-04-15 Bharat WEIR - Error Log, 5XX, 4XX, p95 and p99 fix
+  BHAR-729   Task               2026-04-24 Fix for notification template-id issues
+  BHAR-721   Task               2026-04-29 Bharat SME Service - Error Log, 5XX, 4XX, p95 and p99 fix
+  BHAR-719   Task               2026-04-29 Bharat Transaction Service - Error Log, 5XX, 4XX, p95 and p99 fix
+  BHAR-718   Task               2026-04-29 Bharat Customer Service - Error Log, 5XX, 4XX, p95 and p99 fix
+  BHAR-738   Task               2026-05-05  Enable JVM/Prometheus metrics scraping Bharat services
+  BHAR-785   Task               2026-05-19 Send custom metrics via prometheus scrapping and remove datadog
+  BHAR-783   Task               2026-05-19 Investigate and resolve the memory leak issue in bharat-weir
+  BHAR-779   Task               2026-05-19 Enable JVM metrics scrapping by prometheus in civic-data-hub service
+  BHAR-778   Task               2026-05-19 Upgrade mongo dep in bharat-vas to support mongo 8
+  BHAR-776   Task               2026-05-19 ledger-service Resource Optimization
+  BHAR-775   Task               2026-05-19 prod-bharat-weir Resource Optimization
+  BHAR-774   Task               2026-05-19 prod-bharat-vas Resource Optimization
+  BHAR-822   Task               2026-06-02 YBL Inactive refund Issue
+  BHAR-480   Task               2026-06-03 Sensitive Data Exposure via URL
+  BHAR-823   Task               2026-06-11 Mongo Query Optimization which are above 200ms
+  BHAR-808   Task               2026-07-03 Create a util API for corporate statement generation via online archived data
+  BHAR-763   Task               2026-07-13 Remove datadog tracer and agent and new-relic dependencies in UCS
+  BHAR-806   Task               2026-07-13 Add a flag to by-pass yse host call account-status-change API
+  BHAR-767   Task               2026-07-13 Replace Karza IFSC api with Civic Service
+  BHAR-784   Task               2026-07-22 Provide JWT Refresh Token API from SME
+  BHAR-809   Task               2026-07-23 Replace the methods from DELETE to POST from SME Service
+  BHAR-780   Task               2026-07-23 Enable Node.js metrics scrapping by prometheus in bharat NodeJS service
+  BHAR-811   Task               2026-07-23 Create Groundcover dashboard for all bharat services
+  BHAR-825   Task               2026-07-23 add verifyOtp endpoint in SME nauth
+  BHAR-837   Task               2026-07-27 Update Payouts Report API fails with "No static resource" 
+  BHAR-879   Bug                2026-08-05 SME User login issue
+  BHAR-907   Task               2026-08-26 Need Utility API to update the customer Inward status 
+  BHAR-865   Task               2026-09-28 Zero-Downtime Deployment (ZDD) Standard rollout — Bharat EKS services
+  BHAR-937   Task               2026-09-28 YBL Mastercard MISCELLANEOUS outstanding request for account closure.
+  BHAR-912   Bug                2026-09-28 Bharat -> Card Holder -> KYC Screen. cognito-identity.eu-west-1.amazonaws.com Issue
+  BHAR-913   Bug                2026-09-28 Bharat -> Card Holder -> Transactions. API giving 401 Unauthorized 
+  BHAR-914   Bug                2026-09-28 Bharat -> Card Holders -> Activity Logs(OLD). name resolution failed error is occuring
+  BHAR-915   Bug                2026-09-28 Bharat -> Inactive User Refund. Uploading the supported documents but we are getting CORS error
+  BHAR-916   Bug                2026-09-28 Bharat -> Inactive User Refund -> Action Refund. 403 Forbidden error is occuring
+  BHAR-917   Bug                2026-09-28 Bharat -> Transactions. 401 Unauthorized error occuring
+  BHAR-575   Sub-task           2025-10-07 bharat-agent-onboarding-service  (sub-task of BHAR-566)
+  BHAR-574   Sub-task           2026-02-27 Inventory Service (IMS) Service  (sub-task of BHAR-566)
+  BHAR-573   Sub-task           2026-03-12 sme-service  (sub-task of BHAR-566)
+  BHAR-665   Sub-task           2026-03-16 bharat-pdf-converter  (sub-task of BHAR-566)
+  BHAR-680   Sub-task           2026-03-12 Bharat-weir  (sub-task of BHAR-679)
+  BHAR-681   Sub-task           2026-03-12 Customer service  (sub-task of BHAR-679)
+  BHAR-682   Sub-task           2026-03-17 Bharat-vas  (sub-task of BHAR-679)
+  BHAR-685   Sub-task           2026-03-17 Transaction Service  (sub-task of BHAR-679)
+  BHAR-684   Sub-task           2026-03-18 Ledger Service  (sub-task of BHAR-679)
+  BHAR-698   Sub-task           2026-04-01 Non Facets - Customer Service  (sub-task of BHAR-689)
+  BHAR-699   Sub-task           2026-04-01 Non Facets - Transaction Service  (sub-task of BHAR-689)
+  BHAR-700   Sub-task           2026-04-01 Non Facets - Ledger Service  (sub-task of BHAR-689)
+  BHAR-701   Sub-task           2026-04-01 Non Facets - UCS  (sub-task of BHAR-689)
+  BHAR-696   Sub-task           2026-04-01 Non Facets - VAS  (sub-task of BHAR-689)
+  BHAR-697   Sub-task           2026-04-01 Non Facets - WEIR  (sub-task of BHAR-689)
+  BHAR-730   Sub-task           2026-04-22 Remove hindi language content notification sms from bharat-weir  (sub-task of BHAR-729)
+  BHAR-731   Sub-task           2026-04-22 Send SE category SMS only in the allowed time window otherwise skip it  (sub-task of BHAR-729)
+  BHAR-739   Sub-task           2026-04-29 SME worker  (sub-task of BHAR-738)
+  BHAR-740   Sub-task           2026-04-29 bharat-agent-onboarding  (sub-task of BHAR-738)
+  BHAR-743   Sub-task           2026-04-29 bharat IAM service  (sub-task of BHAR-738)
+  BHAR-741   Sub-task           2026-04-29 niyo nsdl pb customer service  (sub-task of BHAR-738)
+  BHAR-742   Sub-task           2026-04-29 inventory service  (sub-task of BHAR-738)
+  BHAR-744   Sub-task           2026-04-29 bharat Auth Service  (sub-task of BHAR-738)
+  BHAR-747   Sub-task           2026-04-30 Ledger service  (sub-task of BHAR-738)
+  BHAR-748   Sub-task           2026-04-30 unified connectivity services (ucs)  (sub-task of BHAR-738)
+  BHAR-746   Sub-task           2026-04-30 transaction service  (sub-task of BHAR-738)
+  BHAR-764   Sub-task           2026-05-07 TXN service  (sub-task of BHAR-750)
+  BHAR-788   Sub-task           2026-05-15 bharat-weir  (sub-task of BHAR-785)
+  BHAR-786   Sub-task           2026-05-19 Customer service  (sub-task of BHAR-785)
+  BHAR-787   Sub-task           2026-05-19 transaction-service  (sub-task of BHAR-785)
+  BHAR-812   Sub-task           2026-06-01 Set up Groundcover dashboard for Customer Service  (sub-task of BHAR-811)
+  BHAR-813   Sub-task           2026-06-01 Set up Groundcover dashboard for Transaction Service  (sub-task of BHAR-811)
+  BHAR-814   Sub-task           2026-06-01 Set up Groundcover dashboard for Inventory Service  (sub-task of BHAR-811)
+  BHAR-815   Sub-task           2026-06-01 Set up Groundcover dashboard for Ledger Service  (sub-task of BHAR-811)
+  BHAR-816   Sub-task           2026-06-01 Set up Groundcover dashboard for SME Service  (sub-task of BHAR-811)
+  BHAR-817   Sub-task           2026-06-01 Set up Groundcover dashboard for UCS Service  (sub-task of BHAR-811)
+  BHAR-818   Sub-task           2026-06-01 Set up Groundcover dashboard for niyo-nsdl-pb-customer-service  (sub-task of BHAR-811)
+  BHAR-819   Sub-task           2026-06-01 Set up Groundcover dashboard for bharat-agent-onboarding service  (sub-task of BHAR-811)
+  BHAR-821   Sub-task           2026-06-02 Document dashboard configuration and setup process  (sub-task of BHAR-811)
+  BHAR-866   Sub-task           2026-08-11 ZDD: customer-service  (sub-task of BHAR-865)
+  BHAR-871   Sub-task           2026-08-13 ZDD: transaction-service  (sub-task of BHAR-865)
+  BHAR-869   Sub-task           2026-08-13 ZDD: unified-connectivity-service  (sub-task of BHAR-865)
+  BHAR-870   Sub-task           2026-08-13 ZDD: ledger-service  (sub-task of BHAR-865)
+  BHAR-873   Sub-task           2026-08-18 ZDD: niyo-nsdl-pb-customer-service  (sub-task of BHAR-865)
+  BHAR-877   Sub-task           2026-08-19 ZDD: sme-service  (sub-task of BHAR-865)
+  BHAR-876   Sub-task           2026-08-19 ZDD: inventory-manager  (sub-task of BHAR-865)
+  BHAR-872   Sub-task           2026-08-19 ZDD: bharat-agent-onboarding  (sub-task of BHAR-865)
+  BHAR-875   Sub-task           2026-09-09 ZDD: auth & internal-auth  (sub-task of BHAR-865)
+  BHAR-874   Sub-task           2026-09-10 ZDD: iam  (sub-task of BHAR-865)
+  BHAR-867   Sub-task           2026-09-15 ZDD: weir  (sub-task of BHAR-865)
+  BHAR-868   Sub-task           2026-09-15 ZDD: bharat-vas  (sub-task of BHAR-865)
+
+  [GO-39348] [DCB] Savings Jars Story Stack  (5)
+  GO-48035   Sub-task           2026-07-08 [JAR] Pure engines — InstallmentEngine + CoinsService  (sub-task of GO-39350)
+  GO-48037   Sub-task           2026-07-08 [JAR] JarService + Controller — CRUD, money flows, DTOs, audit, access control  (sub-task of GO-39350)
+  GO-48038   Sub-task           2026-07-08 [JAR] Scheduled jobs + module wiring (reminders, cleanup, reconciliation, recovery)  (sub-task of GO-39350)
+  GO-48034   Sub-task           2026-07-08 [JAR] Data layer — JarRepository, JarHistoryRepository, JarReminderRepository  (sub-task of GO-39350)
+  GO-48036   Sub-task           2026-07-08 [JAR] LienApiService — DCB lien API wrapper  (sub-task of GO-39350)
+
+  [BHAR-847] Yes Bank Bharat (Prepaid)  (5)
+  BHAR-860   Story              2026-08-10 SMS notification to customers for Reversal Transactions. 
+  BHAR-861   Task               2026-08-26 Backend- SMS notification to customers for Reversal Transactions. 
+  BHAR-944   Task               2026-09-24 Backend- YES Bank Prepaid Product Audit Open Points Closure - SMS Template
+  BHAR-942   Task               2026-09-24 Backend- YES Bank Prepaid Product Audit Open Points Closure for WEIR FAQ
+  BHAR-849   Task               2026-09-29 Backend- 499 Variant Launch
+
+  [BHAR-587] Changes to YES Statement - Audit Findings  (4)
+  BHAR-588   Story              2025-11-19 Bharat Statement Changes - YBL
+  BHAR-592   Story              2025-12-03 Bharat Statement Changes - YBL
+  BHAR-593   Task               2025-12-03 Backend- Bharat Statement Changes - YBL
+  BHAR-616   Story              2026-01-09 Yes Bank Customer statement changes
+
+  [BHAR-153] Bharat Agent - Digital Onboarding  (3)
+  BHAR-756   Story              2026-05-19 Enable Editing of Agent Invite Details (Name, Email, Mobile)
+  BHAR-765   Bug                2026-05-19 Updating the user name with multiple spaces it is allowing BE
+  BHAR-757   Task               2026-05-19 Backend - Enable Editing of Agent Invite Details (Name, Email, Mobile)
+
+  [BHAR-194] Bharat Agent App - Enhancements  (2)
+  BHAR-585   Task               2025-11-12 Addition of Coordinates in Pincode Service Response
+  BHAR-834   Task               2026-09-26 Backend- Requirements for Minor Account
+
+  [BHAR-924] Niyo Bharat - Dormant Corporate Wallet Fund Reversal  (1)
+  BHAR-925   Task               2026-09-29 Backend: Niyo Bharat  - Dormant Corporate Wallet Fund Reversal
+
+  [BHAR-232] NSDL - Customer Onboarding  (1)
+  BHAR-713   Production Issue   2026-04-10 NSDL PB Lambda Service Not deployed since July 22, 2025 even after multiple PR merged
+
+  [BHAR-161] Production Issues Tracker with RCA  (1)
+  BHAR-759   Task               2026-05-05 Customer Refund-- during refund IFSC Fetch is not working
+
+  [GO-42129] Ses Mail Routing Service  (1)
+  BHAR-612   Task               2026-01-07 Backend- Bharat Mailgun Routes Configuration migration to Amazon SES
+
+  [MCCF-6978] Channel Partner Portal  (1)
+  MCCF-7141  Task               2026-02-06 Expose an API to process pincodes and provide details
+
+  [NIYO-157243644] SME Banking  (1)
+  BHAR-852   Task               2026-07-27 Disable Salary Processing & Inward Transactions for Corporate Code
+
+  [IS-EXC] InfoSec exception requests (production release gate approvals)  (57)
+  IS-5360    Exception Requests 2025-11-13 Exception Request for SDLC (SonarQube) - niyo-nsdl-pb-customer-service > niyo-nsdl-pb-customer-service (#537)
+  IS-5361    Exception Requests 2025-11-13 Exception Request for SDLC (GitSecret) - niyo-nsdl-pb-customer-service > niyo-nsdl-pb-customer-service (#537)
+  IS-5362    Exception Requests 2025-11-13 Exception Request for SDLC (SCA/Trivy/OSV) - niyo-nsdl-pb-customer-service > niyo-nsdl-pb-customer-service (#5
+  IS-5353    Exception Requests 2025-11-14 Exception Request for SDLC (GitSecret) - bharat-vas > bharat-vas (#2685)
+  IS-5351    Exception Requests 2025-11-14 Exception Request for SDLC (SonarQube) - bharat-vas > bharat-vas (#2685)
+  IS-5369    Exception Requests 2025-11-17 Exception Request for SDLC (GitSecret) - bharat transaction-service > transaction (#3073)
+  IS-5368    Exception Requests 2025-11-17 Exception Request for SDLC (SonarQube) - bharat transaction service > transaction (#3073)
+  IS-5377    Exception Requests 2025-11-19 Exception Request for SDLC (SonarQube) - Ledger-service > ledger-service (#993)
+  IS-5378    Exception Requests 2025-11-19 Exception Request for SDLC (GitSecret) - Ledger-service > ledger-service (#993)
+  IS-5393    Exception Requests 2025-11-19 Exception Request for SDLC (GitSecret) - bharat-vas > bharat-vas (#2718)
+  IS-5392    Exception Requests 2025-11-19 Exception Request for SDLC (SonarQube) - bharat-vas > bharat-vas (#2718)
+  IS-5412    Exception Requests 2025-11-24 [Moderate] Exception Request for SDLC (SonarQube) - bharat customer service > customer-service (#2851)
+  IS-5413    Exception Requests 2025-11-24 [Moderate] Exception Request for SDLC (GitSecret) - bharat-customer-service > customer-service (#2851)
+  IS-5416    Exception Requests 2025-11-26 [Moderate] Exception Request for SDLC (GitSecret) - bharat-vas > bharat-vas (#2743)
+  IS-5415    Exception Requests 2025-11-26 [Moderate] Exception Request for SDLC (SonarQube) - bharat-vas > bharat-vas (#2743)
+  IS-5424    Exception Requests 2025-12-01 [Moderate] Exception Request for SDLC (SonarQube) - customer-service > customer-service (#2872)
+  IS-5425    Exception Requests 2025-12-01 [Moderate] Exception Request for SDLC (GitSecret) - customer-service > customer-service (#2872)
+  IS-5553    Exception Requests 2025-12-11 [Moderate] Exception Request for SDLC (GitSecret) - bharat-vas > bharat-vas (#2787)
+  IS-5552    Exception Requests 2025-12-11 [Moderate] Exception Request for SDLC (SonarQube) - bharat-vas > bharat-vas (#2787)
+  IS-5563    Exception Requests 2025-12-15 [Moderate] Exception Request for SDLC (GitSecret) - sme-service > sme-service (#9771)
+  IS-5562    Exception Requests 2025-12-15 [Moderate] Exception Request for SDLC (SonarQube) - sme-service > sme-service (#9770)
+  IS-5598    Exception Requests 2025-12-23 [False Positive] Exception Request for SDLC (GitSecret) - NSDLPBSA > niyo-nsdl-pb-lambda
+  IS-5599    Exception Requests 2025-12-23 [Moderate] Exception Request for SDLC (SonarQube) - ledger-service > ledger-service (#1003)
+  IS-5597    Exception Requests 2025-12-23 [Moderate] Exception Request for SDLC (GitSecret) - ledger-service > ledger-service (#1002)
+  IS-5582    Exception Requests 2025-12-24 [Moderate] Exception Request for SDLC (SonarQube) - customer-service > customer-service (#2849)
+  IS-5584    Exception Requests 2025-12-24 [Moderate] Exception Request for SDLC (SonarQube) - ledger-service > ledger-service (#1000)
+  IS-5583    Exception Requests 2025-12-24 [Moderate] Exception Request for SDLC (SonarQube) - transaction > transaction (#3071)
+  IS-5585    Exception Requests 2025-12-24 [Moderate] Exception Request for SDLC (SonarQube) - unified-connectivity-services > unified-connectivity-servi
+  IS-5588    Exception Requests 2025-12-24 [Moderate] Exception Request for SDLC (SonarQube) - support-service > support-service (#73)
+  IS-5587    Exception Requests 2025-12-24 [Moderate] Exception Request for SDLC (SonarQube) - weir > weir (#1043)
+  IS-5586    Exception Requests 2025-12-24 [Moderate] Exception Request for SDLC (SonarQube) - bharat-vas > bharat-vas (#2791)
+  IS-5589    Exception Requests 2025-12-24 [Moderate] Exception Request for SDLC (SonarQube) - inventory-manager > inventory-manager (#623)
+  IS-5603    Exception Requests 2025-12-24 [Moderate] Exception Request for SDLC (SonarQube) - niyo-nsdl-pb-customer-service > niyo-nsdl-pb-customer-serv
+  IS-5604    Exception Requests 2025-12-24 [Moderate] Exception Request for SDLC (GitSecret) - niyo-nsdl-pb-customer-service > niyo-nsdl-pb-customer-serv
+  IS-5652    Exception Requests 2026-01-06 [Moderate] Exception Request for SDLC (SonarQube) - sme-service > sme-service (#9776)
+  IS-5651    Exception Requests 2026-01-06 [Moderate] Exception Request for SDLC (GitSecret) - sme-service > sme-service (#9776)
+  IS-5658    Exception Requests 2026-01-06 [Moderate] Exception Request for SDLC (SonarQube) - transaction > transaction (#3082)
+  IS-5656    Exception Requests 2026-01-06 [Moderate] Exception Request for SDLC (GitSecret) - transaction > transaction (#3082)
+  IS-5664    Exception Requests 2026-01-08 [Moderate] Exception Request for SDLC (GitSecret) - bharat-vas > bharat-vas (#2798)
+  IS-5665    Exception Requests 2026-01-08 [Moderate] Exception Request for SDLC (SonarQube) - bharat-vas > bharat-vas (#2798)
+  IS-5700    Exception Requests 2026-01-19 [Moderate] Exception Request for SDLC (SonarQube) - nsdl-pb-customer-service > nsdl-pb-customer-service (#657)
+  IS-5829    Exception Requests 2026-01-23 [Moderate] Exception Request for SDLC (SonarQube) - sme-service > sme-service (#9794)
+  IS-5830    Exception Requests 2026-01-23 [Moderate] Exception Request for SDLC (GitSecret) - sme-service > sme-service (#9794)
+  IS-5908    Exception Requests 2026-02-16 [Moderate] Exception Request for SDLC (SonarQube) - bharat-weir > weir (#1051)
+  IS-5922    Exception Requests 2026-02-20 [Moderate] Exception Request for SDLC (SonarQube) - nsdl-pb-customer-service > nsdl-pb-customer-service (#675)
+  IS-5946    Exception Requests 2026-03-05 [Moderate] Exception Request for SDLC (SonarQube) - utils > utils (#859)
+  IS-5947    Exception Requests 2026-03-05 [Moderate] Exception Request for SDLC (SCA/OSV/Trivy) - utils > utils (#859)
+  IS-5975    Exception Requests 2026-03-16 [Moderate] Exception Request for SDLC (SonarQube) - bharat-vas > bharat-vas (#2821)
+  IS-6025    Exception Requests 2026-04-01 [Moderate] Exception Request for SDLC (SonarQube) - weir > weir (#1071)
+  IS-6045    Exception Requests 2026-04-09 [Moderate] Exception Request for SDLC (SonarQube) - nsdl-pb-customer-service > nsdl-pb-customer-service (#698)
+  IS-6066    Exception Requests 2026-04-17 [Moderate] Exception Request for SDLC (SonarQube) - bharat-vas > bharat-vas (#2884)
+  IS-6139    Exception Requests 2026-05-08 [Moderate] Exception Request for SDLC (SonarQube) - bharat-weir > weir (#1131)
+  IS-6191    Exception Requests 2026-06-03 [Moderate] Exception Request for SDLC (SonarQube) - bharat-vas > bharat-vas (#2912)
+  IS-6418    Exception Requests 2026-09-15 [Moderate] Exception Request for SDLC (SonarQube) - bharat-vas > bharat-vas (#2921)
+  IS-6451    Exception Requests 2026-09-29 [Moderate] Exception Request for SDLC (SonarQube) - weir > weir (#1237)
+  IS-6452    Exception Requests 2026-10-01 [Moderate] Exception Request for SDLC (GitSecret) - sme-service > sme-service (#10251)
+  IS-6465    Exception Requests 2026-10-01 [False Positive] Exception Request for SDLC (GitSecret) - SME > sme-service
+
+  [NDT] DevOps board requests raised and closed  (33)
+  NDT-50     Task               2025-12-22 Urgent | PROD | customer-service
+  NDT-63     Task               2025-12-23 PROD - Other Support Request - Other (General Inquiry)
+  NDT-32     Task               2026-01-08 PROD - Static Assets Request - Database (Database Access)
+  NDT-88     Task               2026-01-08 UAT - Static Assets Request - Content & Asset Management - S3 (Fetch Document)
+  NDT-79     Task               2026-01-15 PROD - Other Support Request - Other (General Inquiry)
+  NDT-147    Task               2026-01-16 PROD - Deployment Request - Other (General Inquiry)
+  NDT-148    Task               2026-01-16 PROD - Other Support Request - Other (Other)
+  NDT-126    Task               2026-01-19 PROD - Deployment Request - Infrastructure & Network (Kubernetes)
+  NDT-173    Task               2026-01-22 PROD - Deployment Request - CI/CD & Deployment (Pipeline Configuration)
+  NDT-183    Task               2026-01-23 PROD - Other Support Request - Infrastructure & Network (Network Configuration)
+  NDT-137    Task               2026-01-23 PROD - Deployment Request - Infrastructure & Network (Network Configuration)
+  NDT-224    Task               2026-01-27 PROD - Both Facets / Non-Facets - Other Support Request - Other (Documentation / Training)
+  NDT-170    Task               2026-01-29 PROD - Static Assets Request - Infrastructure & Network (Other Infrastructure)
+  NDT-171    Task               2026-01-30 PROD - Static Assets Request - Content & Asset Management - S3 (Fetch Document)
+  NDT-319    Task               2026-02-12 PROD / UAT - Non-Facets - Static Assets Request - Other (Other / General Inquiry)
+  NDT-333    Task               2026-02-12 PROD - Non-Facets - Change Request - Secrets & Security (Secrets Management)
+  NDT-342    Task               2026-02-16 PROD / UAT - Non-Facets - Static Assets Request - Devtron
+  NDT-265    Task               2026-02-18 PROD / UAT - Facets - Static Assets Request - CI/CD & Deployment (Docker Image Request)
+  NDT-357    Task               2026-02-24 PROD / UAT - Facets - Static Assets Request - CI/CD & Deployment (Deployment Support)
+  NDT-330    Task               2026-02-25 PROD - Non-Facets - Static Assets Request - Kong
+  NDT-294    Task               2026-02-26 UAT - Facets - Database Request - Other Database
+  NDT-234    Task               2026-03-02 UAT - Both Facets / Non-Facets - Change Request - Infrastructure & Network (Network Configuration)
+  NDT-235    Task               2026-03-02 PROD - Both Facets / Non-Facets - Change Request - Infrastructure & Network (Network Configuration)
+  NDT-400    Task               2026-03-06 PROD / UAT - Non-Facets - Static Assets Request - Devtron
+  NDT-347    Task               2026-03-11 UAT - Facets - Static Assets Request - Infrastructure & Network (Other Infrastructure)
+  NDT-411    Task               2026-03-16 PROD / UAT - Non-Facets - Change Request - Other (Other / General Inquiry)
+  NDT-417    Task               2026-03-17 PROD / UAT - Non-Facets - Other Support Request - Devtron
+  NDT-513    Task               2026-05-12 Create secrets in kubernetes files.
+  NDT-542    Task               2026-06-05 PROD - Non-Facets - Database Request - Database Access
+  NDT-622    Task               2026-07-08 PROD / UAT - DCB - Static Assets Request - Infrastructure & Network (Other Infrastructure)
+  NDT-667    Task               2026-08-07 PROD / UAT - Non-Facets - Change Request - Secrets & Security (Secrets Management)
+  NDT-698    Task               2026-09-02 UAT - Non-Facets - Deployment Request - Resource Management (Other Resource Management)
+  NDT-826    Task               2026-10-08 PROD - Non-Facets - Other Support Request - Devtron
+
+
+A.2 JIRA TICKETS FILED BY KUNAL (reporter, created 2025-10-01 .. 2026-10-07): 171 tickets
+
+
+  [BHAR] (91)
+  BHAR-578   Task             2025-10-14 Done                       Update Yes Bank client-id and client-secret values in SME and TXN services <- BHAR-349
+  BHAR-579   Task             2025-10-15 Ready for QA - Beta        S2S callback setup for NSDL bank <- BHAR-349
+  BHAR-580   Task             2025-10-17 Done                       Change Long-codes domain and get API keys whitelisted <- BHAR-349
+  BHAR-585   Task             2025-11-11 Done                       Addition of Coordinates in Pincode Service Response <- BHAR-194
+  BHAR-597   Task             2025-11-17 Done                       Expose virtual account wallet info API <- BHAR-349
+  BHAR-598   Sub-task         2025-11-20 Done                       Update WB, PWA, APP domain for bharat-agent-onboarding APIs <- BHAR-566
+  BHAR-600   Task             2025-11-28 Done                       Expose Registeration Fee collection API from customer-service <- BHAR-349
+  BHAR-601   Sub-task         2025-11-28 Won't Do                   Update levy client to integrate GET collect requests API <- BHAR-600
+  BHAR-608   Task             2025-12-15 Done                       Update DELETE to POST Http method <- BHAR-349
+  BHAR-610   Task             2025-12-23 Done                       Remove createOrModifyTopics from ledger-service <- BHAR-349
+  BHAR-615   Task             2025-12-24 Done                       create API to internally sync onboarded customers  <- BHAR-349
+  BHAR-629   Task             2026-01-16 Done                       NSDL-PB-CUSTOMER-SERVICE fix SDLC issues <- BHAR-349
+  BHAR-636   Task             2026-01-20 Done                       Resolve SDLC issues for inventory-manager service and update to new bharat-domain for nsdl service <- BHAR-349
+  BHAR-653   Task             2026-01-29 Done                       NSDL app version change to 211 <- BHAR-349
+  BHAR-662   Task             2026-02-17 Done                       bharat-weir SDLC pipeline fixes <- BHAR-349
+  BHAR-663   Task             2026-02-17 Done                       bharat-vas SDLC pipeline fixes <- BHAR-349
+  BHAR-665   Sub-task         2026-02-18 Done                       bharat-pdf-converter <- BHAR-566
+  BHAR-678   Task             2026-03-05 Done                       Change of cardhost API method from DELETE to PATCH <- BHAR-349
+  BHAR-679   Task             2026-03-12 Done                       Change domain for all bharat service <- BHAR-349
+  BHAR-680   Sub-task         2026-03-12 Done                       Bharat-weir <- BHAR-679
+  BHAR-681   Sub-task         2026-03-12 Done                       Customer service <- BHAR-679
+  BHAR-682   Sub-task         2026-03-12 Done                       Bharat-vas <- BHAR-679
+  BHAR-716   Task             2026-04-10 Done                       Migrate IFSC and Pincode APIs to Civic-data-hub APIs in transaction & weir service <- BHAR-349
+  BHAR-729   Task             2026-04-21 Done                       Fix for notification template-id issues <- BHAR-349 [Bharat]
+  BHAR-730   Sub-task         2026-04-21 Done                       Remove hindi language content notification sms from bharat-weir <- BHAR-729 [Bharat]
+  BHAR-731   Sub-task         2026-04-22 Done                       Send SE category SMS only in the allowed time window otherwise skip it <- BHAR-729
+  BHAR-738   Task             2026-04-28 Done                        Enable JVM/Prometheus metrics scraping Bharat services <- BHAR-349 [Bharat]
+  BHAR-739   Sub-task         2026-04-28 Done                       SME worker <- BHAR-738
+  BHAR-740   Sub-task         2026-04-28 Done                       bharat-agent-onboarding <- BHAR-738
+  BHAR-741   Sub-task         2026-04-28 Done                       niyo nsdl pb customer service <- BHAR-738
+  BHAR-742   Sub-task         2026-04-28 Done                       inventory service <- BHAR-738
+  BHAR-743   Sub-task         2026-04-28 Done                       bharat IAM service <- BHAR-738
+  BHAR-744   Sub-task         2026-04-28 Done                       bharat Auth Service <- BHAR-738
+  BHAR-745   Sub-task         2026-04-28 Won't Do                   customer service <- BHAR-738
+  BHAR-746   Sub-task         2026-04-28 Done                       transaction service <- BHAR-738
+  BHAR-747   Sub-task         2026-04-28 Done                       Ledger service <- BHAR-738
+  BHAR-748   Sub-task         2026-04-28 Done                       unified connectivity services (ucs) <- BHAR-738
+  BHAR-750   Task             2026-04-29 Ready for QA - UAT         Update notification v1 to v2 in SME and TXN service <- BHAR-349 [Bharat]
+  BHAR-763   Task             2026-05-05 Done                       Remove datadog tracer and agent and new-relic dependencies in UCS <- BHAR-349 [Bharat]
+  BHAR-764   Sub-task         2026-05-05 Done                       TXN service <- BHAR-750
+  BHAR-778   Task             2026-05-13 Done                       Upgrade mongo dep in bharat-vas to support mongo 8 <- BHAR-349
+  BHAR-779   Task             2026-05-13 Done                       Enable JVM metrics scrapping by prometheus in civic-data-hub service <- BHAR-349
+  BHAR-780   Task             2026-05-13 Done                       Enable Node.js metrics scrapping by prometheus in bharat NodeJS service <- BHAR-349
+  BHAR-783   Task             2026-05-14 Done                       Investigate and resolve the memory leak issue in bharat-weir <- BHAR-349
+  BHAR-785   Task             2026-05-14 Done                       Send custom metrics via prometheus scrapping and remove datadog <- BHAR-349
+  BHAR-786   Sub-task         2026-05-14 Done                       Customer service <- BHAR-785
+  BHAR-787   Sub-task         2026-05-14 Done                       transaction-service <- BHAR-785
+  BHAR-788   Sub-task         2026-05-14 Done                       bharat-weir <- BHAR-785
+  BHAR-811   Task             2026-06-01 Done                       Create Groundcover dashboard for all bharat services <- BHAR-349
+  BHAR-812   Sub-task         2026-06-01 Done                       Set up Groundcover dashboard for Customer Service <- BHAR-811
+  BHAR-813   Sub-task         2026-06-01 Done                       Set up Groundcover dashboard for Transaction Service <- BHAR-811
+  BHAR-814   Sub-task         2026-06-01 Done                       Set up Groundcover dashboard for Inventory Service <- BHAR-811
+  BHAR-815   Sub-task         2026-06-01 Done                       Set up Groundcover dashboard for Ledger Service <- BHAR-811
+  BHAR-816   Sub-task         2026-06-01 Done                       Set up Groundcover dashboard for SME Service <- BHAR-811
+  BHAR-817   Sub-task         2026-06-01 Done                       Set up Groundcover dashboard for UCS Service <- BHAR-811
+  BHAR-818   Sub-task         2026-06-01 Done                       Set up Groundcover dashboard for niyo-nsdl-pb-customer-service <- BHAR-811
+  BHAR-819   Sub-task         2026-06-01 Done                       Set up Groundcover dashboard for bharat-agent-onboarding service <- BHAR-811
+  BHAR-820   Story Improvemen 2026-06-01 Won't Do                   Document dashboard configuration and setup process <- BHAR-811
+  BHAR-821   Sub-task         2026-06-02 Done                       Document dashboard configuration and setup process <- BHAR-811
+  BHAR-825   Task             2026-06-05 Done                       add verifyOtp endpoint in SME nauth <- BHAR-349 [Bharat]
+  BHAR-865   Task             2026-07-29 Done                       Zero-Downtime Deployment (ZDD) Standard rollout — Bharat EKS services <- BHAR-349
+  BHAR-866   Sub-task         2026-07-29 Done                       ZDD: customer-service <- BHAR-865
+  BHAR-867   Sub-task         2026-07-29 Done                       ZDD: weir <- BHAR-865
+  BHAR-868   Sub-task         2026-07-29 Done                       ZDD: bharat-vas <- BHAR-865
+  BHAR-869   Sub-task         2026-07-29 Done                       ZDD: unified-connectivity-service <- BHAR-865
+  BHAR-870   Sub-task         2026-07-29 Done                       ZDD: ledger-service <- BHAR-865
+  BHAR-871   Sub-task         2026-07-29 Done                       ZDD: transaction-service <- BHAR-865
+  BHAR-872   Sub-task         2026-07-29 Done                       ZDD: bharat-agent-onboarding <- BHAR-865
+  BHAR-873   Sub-task         2026-07-29 Done                       ZDD: niyo-nsdl-pb-customer-service <- BHAR-865
+  BHAR-874   Sub-task         2026-07-29 Done                       ZDD: iam <- BHAR-865
+  BHAR-875   Sub-task         2026-07-29 Done                       ZDD: auth & internal-auth <- BHAR-865
+  BHAR-876   Sub-task         2026-07-29 Done                       ZDD: inventory-manager <- BHAR-865
+  BHAR-877   Sub-task         2026-07-29 Done                       ZDD: sme-service <- BHAR-865
+  BHAR-896   Task             2026-08-11 Ready for QA - UAT         Migrate customer-service off AWS SDK v1 (aws-java-sdk-*) to AWS SDK v2 <- BHAR-349 [tech-debt]
+  BHAR-898   Task             2026-08-12 In Backlog                 Migrate transaction service off the removed spring.redis.* config prefix (Boot 3) and the hand-rolle <- BHAR-349 [tech-debt]
+  BHAR-899   Task             2026-08-12 In Backlog                 utils: stop shipping Maven build plugins as compile dependencies from bharat-cardhost-client / bhara <- BHAR-349 [tech-debt]
+  BHAR-900   Task             2026-08-12 In Backlog                 Re-activate CollectRequestDebitNotificationWorker: dormant since 2023 due to a component-scan wildca <- BHAR-349 [tech-debt]
+  BHAR-902   Task             2026-08-12 In Backlog                 unified-connectivity-services: silence 80 compile warnings — Lombok equals/hashCode callSuper (65 DT <- BHAR-349 [tech-debt]
+  BHAR-910   Task             2026-08-20 In Backlog                 auth-service: correlation ids missing on 75% of log lines and leaking between requests (WebFlux MDC  <- BHAR-349 [tech-debt]
+  BHAR-927   Task             2026-09-10 In Backlog                 bedrock-iam: ManagedUserDTO.createdAt/lastModifiedAt mix seconds and milliseconds in the same field <- BHAR-349 [tech-debt]
+  BHAR-929   Task             2026-09-15 In Backlog                 bharat-vas: FCM push delivers nothing in production — every device lookup returns zero devices <- BHAR-349 [tech-debt]
+  BHAR-930   Task             2026-09-15 In Backlog                 bharat-vas, weir: CI runs neither lint nor tests — add gates before the Docker build <- BHAR-349 [tech-debt]
+  BHAR-931   Task             2026-09-15 In Backlog                 bharat-vas, weir: 90-day production audit backlog — security, correctness, PII, performance and tool <- BHAR-349 [tech-debt]
+  BHAR-932   Task             2026-09-16 Ready for QA - UAT         weir: return an explicit verified flag from email verify-otp, and split the conflated OTP 409 <- BHAR-349
+  BHAR-933   Task             2026-09-16 In Backlog                 weir: OTP verification is not bound to the recipient or purpose the OTP was issued for <- BHAR-349 [tech-debt]
+  BHAR-934   Task             2026-09-16 DEV IN PROGRESS            UAT S3: migrate customer buckets out of prod-niyopay (0004) into the UAT account in Mumbai <- BHAR-349 [tech-debt]
+  BHAR-959   Task             2026-09-24 In Backlog                 weir: sendSmsV2 mutates the shared notification request config, leaking the YES Bank tenant into lat <- BHAR-349 [tech-debt]
+  BHAR-960   Task             2026-09-24 In Backlog                 weir + bharat-vas: split downstream HTTP into explicit s2s and vendor calls instead of guessing from <- BHAR-349 [tech-debt]
+  BHAR-962   Task             2026-09-25 Ready for QA - UAT         customer-service: assetBucket still writes customer KYC to prod-niyopay-customer in Singapore <- BHAR-349 [tech-debt]
+  BHAR-964   Sub-task         2026-09-30 Done                       FRONTEND: change the prod bucket name in agent app <- BHAR-962
+  BHAR-971   Task             2026-10-06 In Backlog                 nsdl-pb-customer-service: weekly mark-for-sync re-flags every no-kit account and replays ~95k "accou <- BHAR-349 [tech-debt]
+
+  [DEV] (5)
+  DEV-15180  Task             2025-11-13 In Backlog                 Re: [## 3289176 ##] Normal || UAT || uat-mongo
+  DEV-15239  Task             2025-12-03 In Backlog                 Request for PROD environment creation in facets
+  DEV-15270  Task             2025-12-11 Closed                     Request for devtron access for prod-bharat-facets cluster
+  DEV-15293  Task             2025-12-16 In Backlog                 Mongodb connectivity issue.
+  DEV-15332  Task             2026-01-08 In Backlog                 IP whitelisting required.
+
+  [IS] (1)
+  IS-5510    InfoSec Support  2025-12-03 To Do                      Re: Required new domains for niyo-bharat UAT
+
+  [NDT] (39)
+  NDT-32     Task             2025-12-15 Done                       PROD - Static Assets Request - Database (Database Access) [Rapyder]
+  NDT-50     Task             2025-12-18 Done                       Urgent | PROD | customer-service [Niyo-devops]
+  NDT-63     Task             2025-12-19 Done                       PROD - Other Support Request - Other (General Inquiry) [Rapyder]
+  NDT-79     Task             2025-12-23 Done                       PROD - Other Support Request - Other (General Inquiry) [Rapyder]
+  NDT-88     Task             2025-12-23 Done                       UAT - Static Assets Request - Content & Asset Management - S3 (Fetch Document)
+  NDT-126    Task             2026-01-07 Done                       PROD - Deployment Request - Infrastructure & Network (Kubernetes)
+  NDT-137    Task             2026-01-09 Done                       PROD - Deployment Request - Infrastructure & Network (Network Configuration)
+  NDT-147    Task             2026-01-15 Done                       PROD - Deployment Request - Other (General Inquiry)
+  NDT-148    Task             2026-01-15 Done                       PROD - Other Support Request - Other (Other)
+  NDT-163    Task             2026-01-19 Done                       PROD - Other Support Request - Other (Other)
+  NDT-170    Task             2026-01-19 Won't DO                   PROD - Static Assets Request - Infrastructure & Network (Other Infrastructure)
+  NDT-171    Task             2026-01-19 Done                       PROD - Static Assets Request - Content & Asset Management - S3 (Fetch Document)
+  NDT-173    Task             2026-01-19 Done                       PROD - Deployment Request - CI/CD & Deployment (Pipeline Configuration)
+  NDT-183    Task             2026-01-21 Done                       PROD - Other Support Request - Infrastructure & Network (Network Configuration)
+  NDT-224    Task             2026-01-27 Done                       PROD - Both Facets / Non-Facets - Other Support Request - Other (Documentation / Training)
+  NDT-265    Task             2026-02-02 Done                       PROD / UAT - Facets - Static Assets Request - CI/CD & Deployment (Docker Image Request)
+  NDT-294    Task             2026-02-04 Done                       UAT - Facets - Database Request - Other Database
+  NDT-318    Task             2026-02-09 Infosec                    PROD - Facets - Static Assets Request - Other (Other / General Inquiry)
+  NDT-319    Task             2026-02-09 Done                       PROD / UAT - Non-Facets - Static Assets Request - Other (Other / General Inquiry)
+  NDT-330    Task             2026-02-11 Done                       PROD - Non-Facets - Static Assets Request - Kong
+  NDT-333    Task             2026-02-11 Done                       PROD - Non-Facets - Change Request - Secrets & Security (Secrets Management)
+  NDT-342    Task             2026-02-13 Done                       PROD / UAT - Non-Facets - Static Assets Request - Devtron
+  NDT-347    Task             2026-02-16 Done                       UAT - Facets - Static Assets Request - Infrastructure & Network (Other Infrastructure)
+  NDT-357    Task             2026-02-18 Done                       PROD / UAT - Facets - Static Assets Request - CI/CD & Deployment (Deployment Support)
+  NDT-400    Task             2026-03-05 Done                       PROD / UAT - Non-Facets - Static Assets Request - Devtron
+  NDT-407    Task             2026-03-12 Infosec                    PROD - Non-Facets - Static Assets Request - Content & Asset Management - S3 (Upload / Fetch Document
+  NDT-411    Task             2026-03-13 Done                       PROD / UAT - Non-Facets - Change Request - Other (Other / General Inquiry)
+  NDT-417    Task             2026-03-17 Done                       PROD / UAT - Non-Facets - Other Support Request - Devtron
+  NDT-489    Task             2026-04-24 Infosec                    PROD - Facets - Static Assets Request - Content & Asset Management - S3 (Upload / Fetch Document)
+  NDT-509    Task             2026-05-07 Won't DO                   Take head dump for prod-bharat-weir and share same [Bharat]
+  NDT-513    Task             2026-05-11 Done                       Create secrets in kubernetes files. [Bharat]
+  NDT-542    Task             2026-05-25 Done                       PROD - Non-Facets - Database Request - Database Access
+  NDT-622    Task             2026-06-26 Done                       PROD / UAT - DCB - Static Assets Request - Infrastructure & Network (Other Infrastructure)
+  NDT-667    Task             2026-07-22 Done                       PROD / UAT - Non-Facets - Change Request - Secrets & Security (Secrets Management)
+  NDT-698    Task             2026-08-05 Done                       UAT - Non-Facets - Deployment Request - Resource Management (Other Resource Management)
+  NDT-786    Task             2026-09-17 To Do                      PROD / UAT - Non-Facets - Other Support Request - Secrets & Security (Secrets Management)
+  NDT-787    Task             2026-09-17 To Do                      UAT - Non-Facets - Deployment Request - Devtron
+  NDT-806    Task             2026-09-25 Won't DO                   PROD / UAT - Non-Facets - Other Support Request - Devtron
+  NDT-826    Task             2026-10-07 Done                       PROD - Non-Facets - Other Support Request - Devtron
+
+  [ICR] (28)
+  ICR-1420   Major Change     2026-01-15 Tech Lead Approved         Facets | Bharat Agent Onboarding | Migration to Facets
+  ICR-1507   Major Change     2026-01-27 Tech Lead Approved         Facets | Niyo-NSDL-pb-customer-service | Migration to Facets
+  ICR-1678   Major Change     2026-02-11 POD Lead Approved          Whitelisting of new AZ NAT IP address.
+  ICR-1698   Major Change     2026-02-12 POD Lead Approved          IP whitelisting required for bharat IMS and SME 
+  ICR-1751   Major Change     2026-02-18 POD Lead Approved          Creation of ECR repo for bharat-pdf-converter
+  ICR-1758   Major Change     2026-02-18 POD Lead Approved          Kafka topic creation for SME and IMS
+  ICR-1886   Major Change     2026-02-27 In Backlog                 IP whitelisting required for bharat IMS 
+  ICR-1887   Major Change     2026-02-27 Tech Lead Approved         IP whitelisting required for bharat IMS
+  ICR-2054   Major Change     2026-03-12 POD Lead Approved          S3 bucket access required for SME service
+  ICR-2560   Standard Change  2026-04-07 Done                       [SCCR-SL2] Configuration Change Request for IAM Policy-Update-AWS 0004 - niyopay-1775552971839
+  ICR-2590   Standard Change  2026-04-08 Rejected                   [SCCR-SL2] Configuration Change Request for Secret Manager-Update-AWS 0004 - niyopay-1775628218532
+  ICR-2611   Standard Change  2026-04-09 InfoSec Approved           [SCCR-SL2] Configuration Change Request for IAM Policy-Update-AWS 0004 - niyopay-1775729125155
+  ICR-2632   Standard Change  2026-04-10 Done                       [SCCR-SL2] Configuration Change Request for IP Whitelisting-Update-AWS 0004 - niyopay-1775821501751
+  ICR-2822   Emergency Change 2026-04-24 HotFix Approved            S3 bucket access required for SME service
+  ICR-3213   Major Change     2026-05-26 Done                       DB connection request for archived data
+  ICR-3508   Standard Change  2026-06-11 Done                       [SCCR-SL2] Configuration Change Request for S3 Bucket-Update-AWS 0004 - niyopay-1781156191129
+  ICR-4028   Standard Change  2026-07-21 Done                       [SCCR-SL2] Configuration Change Request for Secret Manager-Update-AWS 0004 - niyopay-1784628160956
+  ICR-4033   Standard Change  2026-07-21 Done                       [SCCR-SL2] Configuration Change Request for Secret Manager-Update-AWS 9363 - uat2-Niyo-1784634335146
+  ICR-4042   Standard Change  2026-07-22 Rejected                   [SCCR-SL2] Configuration Change Request for Secret Manager-New-AWS 0004 - niyopay-1784700996273
+  ICR-4907   Standard Change  2026-09-08 Done                       [SCCR-SL2] Configuration Change Request for S3 Bucket-Update-AWS 0004 - niyopay-1788850199048
+  ICR-5108   Standard Change  2026-09-17 Done                       [SCCR-SL2] Configuration Change Request for S3 Bucket-New-AWS 1736 - uat-niyo-1789624688596
+  ICR-5115   Standard Change  2026-09-17 InfoSec Approved           [SCCR-SL2] Configuration Change Request for S3 Bucket-Delete-AWS 0004 - niyopay-1789628660117
+  ICR-5116   Standard Change  2026-09-17 InfoSec Approved           [SCCR-SL2] Configuration Change Request for S3 Bucket-Delete-AWS 0004 - niyopay-1789629184071
+  ICR-5165   Standard Change  2026-09-18 In Backlog                 [SCCR-SL2] Configuration Change Request for Secret Manager-Update-AWS 3455 - secops-keyvault-1789712
+  ICR-5351   Standard Change  2026-09-25 Rejected                   [SCCR-SL2] Configuration Change Request for Secret Manager-Update-AWS 1736 - uat-niyo-1790329250342
+  ICR-5474   Standard Change  2026-10-01 Done                       [SCCR-SL2] Configuration Change Request for IAM Policy-Create-AWS 1736 - uat-niyo-1790848732462
+  ICR-5481   Standard Change  2026-10-01 InfoSec Approved           [SCCR-SL2] Configuration Change Request for IAM Role-Update-AWS 1736 - uat-niyo-1790852591843
+  ICR-5483   Standard Change  2026-10-01 InfoSec Approved           [SCCR-SL2] Configuration Change Request for S3 Bucket-Update-AWS 1736 - uat-niyo-1790853156520
+
+  [DBCR] (2)
+  DBCR-15092 DB update        2026-06-03 In Backlog                 count all documents with completedOnboardingInNSDLPBCSService = null
+  DBCR-15093 DB update        2026-06-03 Resolved                   aux_customers backfill
+
+  [GO] (5)
+  GO-48034   Sub-task         2026-06-17 Done                       [JAR] Data layer — JarRepository, JarHistoryRepository, JarReminderRepository <- GO-39350
+  GO-48035   Sub-task         2026-06-17 Done                       [JAR] Pure engines — InstallmentEngine + CoinsService <- GO-39350
+  GO-48036   Sub-task         2026-06-17 Done                       [JAR] LienApiService — DCB lien API wrapper <- GO-39350
+  GO-48037   Sub-task         2026-06-17 Done                       [JAR] JarService + Controller — CRUD, money flows, DTOs, audit, access control <- GO-39350
+  GO-48038   Sub-task         2026-06-17 Done                       [JAR] Scheduled jobs + module wiring (reminders, cleanup, reconciliation, recovery) <- GO-39350
+
+
+A.3 OPEN / PLANNED ITEMS CURRENTLY ASSIGNED (BHAR, GO, NMB; non-Done status): 26
+
+  NMB-397    Bug        DEFERRED                           Customer App Sanity BETA - ATM Locator issue  (epic/parent: -)
+  NMB-359    Task       DEV DONE UAT                       Hypertest POC  (epic/parent: -)
+  NMB-338    Task       To Do                              Setup Pipeline for the auth service  (epic/parent: -)
+  BHAR-725   Story      Blocked                            Integrate Aadhaar Seeding into SME Portal  (epic/parent: BHAR-349)
+  BHAR-726   Task       Blocked                            Backend- Integrate Aadhaar Seeding into SME Portal  (epic/parent: BHAR-349)
+  BHAR-505   Task       Blocked                            Implement SQS for sync And Post Customer Onboarding Event  (epic/parent: BHAR-349)
+  BHAR-934   Task       DEV IN PROGRESS                    UAT S3: migrate customer buckets out of prod-niyopay (0004) into the UAT account in Mumbai  (epic/parent: BHAR-349)
+  BHAR-960   Task       In Backlog                         weir + bharat-vas: split downstream HTTP into explicit s2s and vendor calls instead of guessing from  (epic/parent: BHAR-349)
+  BHAR-959   Task       In Backlog                         weir: sendSmsV2 mutates the shared notification request config, leaking the YES Bank tenant into lat  (epic/parent: BHAR-349)
+  BHAR-910   Task       In Backlog                         auth-service: correlation ids missing on 75% of log lines and leaking between requests (WebFlux MDC   (epic/parent: BHAR-349)
+  BHAR-927   Task       In Backlog                         bedrock-iam: ManagedUserDTO.createdAt/lastModifiedAt mix seconds and milliseconds in the same field  (epic/parent: BHAR-349)
+  BHAR-902   Task       In Backlog                         unified-connectivity-services: silence 80 compile warnings — Lombok equals/hashCode callSuper (65 DT  (epic/parent: BHAR-349)
+  BHAR-900   Task       In Backlog                         Re-activate CollectRequestDebitNotificationWorker: dormant since 2023 due to a component-scan wildca  (epic/parent: BHAR-349)
+  BHAR-898   Task       In Backlog                         Migrate transaction service off the removed spring.redis.* config prefix (Boot 3) and the hand-rolle  (epic/parent: BHAR-349)
+  BHAR-933   Task       In Backlog                         weir: OTP verification is not bound to the recipient or purpose the OTP was issued for  (epic/parent: BHAR-349)
+  BHAR-929   Task       In Backlog                         bharat-vas: FCM push delivers nothing in production — every device lookup returns zero devices  (epic/parent: BHAR-349)
+  BHAR-931   Task       In Backlog                         bharat-vas, weir: 90-day production audit backlog — security, correctness, PII, performance and tool  (epic/parent: BHAR-349)
+  BHAR-930   Task       In Backlog                         bharat-vas, weir: CI runs neither lint nor tests — add gates before the Docker build  (epic/parent: BHAR-349)
+  BHAR-967   Bug        Ready for QA - UAT                 Bharat Customer App - Refresh Token is not working. Getting 429 resposne.  (epic/parent: BHAR-349)
+  BHAR-896   Task       Ready for QA - UAT                 Migrate customer-service off AWS SDK v1 (aws-java-sdk-*) to AWS SDK v2  (epic/parent: BHAR-349)
+  BHAR-962   Task       Ready for QA - UAT                 customer-service: assetBucket still writes customer KYC to prod-niyopay-customer in Singapore  (epic/parent: BHAR-349)
+  BHAR-918   Task       Selected for Development           IAM user reports for Niyo Bharat Workbench  (epic/parent: BHAR-349)
+  BHAR-827   Story      Blocked                            Integrate CKYC Common Framework Service for Customer Onboarding (Search + Status APIs)  (epic/parent: BHAR-384)
+  BHAR-829   Task       Blocked                            [Backend] CKYC API Integration - Encryption, Search & Status Service Layer  (epic/parent: BHAR-384)
+  BHAR-848   Story      Product/Design Review In progress  499 Variant Launch  (epic/parent: BHAR-847)
+  GO-39349   Story      Product/Design Review In progress  [DCB] Savings Jar - Lien Backed Flow  (epic/parent: GO-39348)
+================================================================================
+APPENDIX C. CONFLUENCE PAGES AUTHORED IN WINDOW (space MassBanking unless noted)
+================================================================================
+  4446978057  Facets Migration for Niyo-Bharat                                   2026-01-16  parent/landing
+  4447928330  Bharat Agent Onboarding service facets migration changes            2026-01-16  change log
+  4448944147  NSDL pre-onboarding service facets migration changes               2026-01-16  stub + diagram (03-11)
+  4690018318  Bharat-weir: Resolving OOM Restarts and GC Issues                  2026-05-15  RCA, 3 versions
+  4723081219  Bharat Services Observability Dashboard: MongoDB, MySQL, and Redis Slow Queries Analysis  2026-06-02  spec, 12 panels
+  4821811204  Bharat SME Swagger API docs (container)                            2026-07-22
+  4821483531  Workbench (OpenAPI 3.1: 182 paths / 193 ops / 158 schemas)          2026-07-22
+  4821155862  Portal (authenticated) (245 paths / 268 ops / 236 schemas)         2026-07-22
+  4821188625  Portal (public) (34 paths / 35 ops / 32 schemas)                   2026-07-22
+Existing pages where I am the latest editor: 3559292945 IMS Swagger (v18, 2026-02-05); 3769499680
+Swagger Doc For S2S (civic-data-hub API, 2026-02-05); 3558965332 Swagger documentation for SME APIs
+(2026-02-10); 3658711043 Bharat Agent Onboarding Service (2026-01-16). Contributor on 4718362635
+(Savings Jar PRD, inline comment 2026-08-07) and 4679204866 (Java Custom Metrics to groundcover).
+Review comment on 4524146697 (Zero-Downtime Deployments Standard, Aug 2026).
+
+================================================================================
+APPENDIX D. MERGED PULL REQUESTS AUTHORED, BY REPOSITORY (window)
+================================================================================
+  customer-service 35 | transaction 30 | weir 29 | sme-service 27 | bharat-vas 25 |
+  niyo-nsdl-pb-customer-service 16 | unified-connectivity-services 10 | bharat-agent-onboarding 7 |
+  ledger-service 7 | inventory-manager 6 | utils 6 | nsdl-pb-customer-service 5 | leap-auth-service 3 |
+  civic-data-hub 3 | dcb-connector 3 | bedrock-iam 2 | s3-config-deployer 2 | niyo-nsdl-pb-lambda 1
+  Total 217 (211 containing my own commits). Open at window end: 39 incl. Savings Jar #681/#755
+  (dcb-opb-onboarding), #316 (dcb-opb-bff), #555 (dcb-master); CKYC #75/#223/#275; SIM binding
+  #232/#288; dead-code #506; notification v2 #292/#743; Redis #303; SOR endpoint #312; BHAR-971 #92/#108.
+
+================================================================================
+END OF DOCUMENT
+================================================================================

@@ -6,7 +6,7 @@ category: Guides
 tags: [guide]
 summary: "How to use this vault for SDE-2 behavioural, hiring-manager and fintech rounds: what the story, question, theme and framework notes are, why every story starts unverified, the verify-then-rehearse routine the properties track, a two-week start, and what the vault cannot give you."
 created: 2026-11-20
-updated: 2026-11-20
+updated: 2026-12-07
 ---
 
 # Start here — a reading guide for the Behavioural vault
@@ -30,7 +30,8 @@ updated: 2026-11-20
 | `03 Themes` | what each theme means at SDE-2, what is listened for, your evidence and its gaps | 12 |
 | `04 Frameworks` | the method: STAR, timing, selection matrix, rehearsal, probes, red flags, resume script, round formats, questions to ask | 9 |
 | `05 Reviews` | your weekly review notes (from the template) | grows weekly |
-| `Excalidraw` | editable canvases: the vault map, stories by theme, and a twin of every flowchart | 62 |
+| `06 Project Deep Dives` | technical drill-downs of your current projects for hiring-manager rounds: the picture, the zoom, concurrency and technology choices (`type: deep-dive`); start at [[Project Deep Dives MOC]] | 13 + a method note |
+| `Excalidraw` | editable canvases: the vault map, stories by theme, and a twin of every flowchart | 78 |
 
 ## How to work a story (three sittings)
 

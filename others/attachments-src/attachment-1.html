@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Achievements and Evidence - Kunal Ladhani</title><link rel="stylesheet" href="style.css"></head><body>
+<header><h1>Achievements and Evidence, Oct 2025 – Oct 2026</h1>
+<div class="sub">Kunal Ladhani (F2189) · SDE 1 · Product Development · Reporting manager: Rakshith D · Attachment to Q1 and Q2 of the Annual Performance Review</div></header>
+
+<h2>The year in numbers</h2>
+<div class="tiles">
+<div class="tile"><b>1,359</b><span>commits merged to the default branches of 16 repositories (25 touched in all; +16% vs previous year)</span></div>
+<div class="tile"><b>217</b><span>pull requests authored and merged</span></div>
+<div class="tile"><b>236</b><span>Jira issues resolved as assignee (146 engineering tickets, plus InfoSec and DevOps requests); 171 tickets raised</span></div>
+<div class="tile"><b>26</b><span>production issues investigated and resolved or mitigated; written RCAs for the larger ones</span></div>
+<div class="tile"><b>12</b><span>services brought onto the zero-downtime deployment standard</span></div>
+<div class="tile"><b>4</b><span>services migrated to Facets EKS on Graviton (9 of 14 Bharat deployments now on Facets)</span></div>
+<div class="tile"><b>9</b><span>Confluence pages authored: migration guides, RCA, dashboard spec, OpenAPI docs (496 operations)</span></div>
+<div class="tile"><b>0</b><span>weir restarts or OOM kills in the 91 days of retained data after the fix</span></div>
+</div>
+
+<h2>Consistency: Jira issues resolved per month</h2>
+<div class="bars">
+<div style="height:6%"><i>2</i></div><div style="height:61%"><i>20</i></div><div style="height:76%"><i>25</i></div><div style="height:94%"><i>31</i></div><div style="height:36%"><i>12</i></div><div style="height:85%"><i>28</i></div><div style="height:100%"><i>33</i></div><div style="height:55%"><i>18</i></div><div style="height:42%"><i>14</i></div><div style="height:52%"><i>17</i></div><div style="height:39%"><i>13</i></div><div style="height:61%"><i>20</i></div><div style="height:9%"><i>3</i></div>
+</div>
+<div class="blabels"><span>Oct 25</span><span>Nov</span><span>Dec</span><span>Jan 26</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct*</span></div>
+<p class="k">* October 2026 covers 1–7 Oct. 146 of the 236 issues are engineering tickets; the rest are InfoSec gate-exception (57) and DevOps (33) requests, concentrated in Nov 2025 – Jan 2026. Lower Jun–Aug counts coincide with the Savings Jar build, tracked under a few large GO tickets.</p>
+
+<h2>Major initiatives</h2>
+<table>
+<tr><th style="width:17%">Initiative</th><th style="width:11%">When</th><th style="width:20%">My role</th><th>Measured outcome</th><th style="width:16%">Evidence</th></tr>
+<tr><td><b>Zero-downtime deployments</b></td><td>Jul–Sep 2026</td><td>Turned the director's mandate into a 12-service programme; implemented every service</td><td>Probes, drain, rolling updates (maxUnavailable 0), topology spread and HPA live on 12 of 12 production APIs. <span class="good">0 of 38</span> production rollouts in the last 30 days caused a caller-facing 5xx.</td><td class="k">BHAR-865, BHAR-866..877; PRs weir #226, transaction #299/#302, bharat-vas #505</td></tr>
+<tr><td><b>Facets / EKS migration</b></td><td>Oct 2025 – Mar 2026</td><td>Migrated agent-onboarding, NSDL pre-onboarding API + worker, inventory-manager, SME API + worker; wrote the migration guides</td><td>9 of 14 deployments in the Bharat namespaces run on the Graviton Facets cluster (6 of them the services I migrated); secrets moved to AWS Secrets Manager; OIDC pipelines replace static AWS keys.</td><td class="k">BHAR-566/573/574/575/679; Confluence "Facets Migration for Niyo-Bharat"</td></tr>
+<tr><td><b>Observability platform</b></td><td>Mar – Jul 2026</td><td>Created the BHAR-738/785/811 ticket trees (BHAR-689 raised by my lead); implemented in Java and Node services</td><td>Datadog removed from Bharat workloads (0 pods); 23 production workloads in Prometheus / OpenTelemetry / groundcover; dashboards for all Bharat services; 12-panel database slow-query spec.</td><td class="k">BHAR-738, BHAR-785, BHAR-811, BHAR-689 sub-tasks</td></tr>
+<tr><td><b>DCB Savings Jar backend</b></td><td>Jun – Oct 2026</td><td>Backend owner from PRD review to UAT, across 4 repositories</td><td>~7,400 production lines with ~9,800 lines of tests; 14 BFF routes; bank-lien money core with idempotency and bank-first ordering. In UAT the scheduled jobs ran <span class="good">16/16 and 15/15 days with 0 errors</span>; read APIs p95 25–58 ms. Release scheduled 20 Oct 2026.</td><td class="k">GO-39349, GO-39350, GO-48034..48038; NDT-622, NDT-698</td></tr>
+<tr><td><b>Security and compliance</b></td><td>Aug – Sep 2026</td><td>Found most issues in production logs or a residency audit, fixed them, ticketed the rest</td><td>Credential header values in weir logs: 9,283 unmasked lines/hour (12 Aug) → <span class="good">0 unmasked in 1.1 million lines a week</span>. Service secrets removed from INFO logs in transaction. Yes Bank audit points fixed in production the same day the tickets were raised.</td><td class="k">BHAR-867, BHAR-868, BHAR-942/944, BHAR-962</td></tr>
+</table>
+
+<h2>Production issues with the strongest evidence</h2>
+<table>
+<tr><th style="width:10%">When</th><th style="width:14%">Service</th><th>Problem and what I did</th><th class="num" style="width:13%">Time to fix</th><th style="width:10%">Ticket</th></tr>
+<tr><td>Jan 2026</td><td>sme-service</td><td>P0: a ~3,700-employee corporate could not download its employee list. Removed per-row repository calls; shipped same day.</td><td class="num">5h48m to merge</td><td class="k">BHAR-649</td></tr>
+<tr><td>Apr 2026</td><td>NSDL Lambda</td><td>Production had stayed on a July 2025 build despite merged PRs. Cleared the gate findings and redeployed.</td><td class="num">28 h</td><td class="k">BHAR-713</td></tr>
+<tr><td>Apr–May 2026</td><td>weir</td><td>Pod restarting every ~75 min. Five root causes fixed; RCA published.</td><td class="num">0 restarts since</td><td class="k">BHAR-783</td></tr>
+<tr><td>Jun 2026</td><td>customer-service</td><td>Customer could not move a remaining balance because a decommissioned bank host returned 504. Added a bypass.</td><td class="num">37 min to merge</td><td class="k">BHAR-822</td></tr>
+<tr><td>Aug 2026</td><td>sme-service</td><td>New SME users locked out by spaces in mobile numbers. Normalised input and lookup.</td><td class="num">19h11m to prod</td><td class="k">BHAR-879</td></tr>
+<tr><td>Aug 2026</td><td>transaction</td><td>Reversal SMS missing or duplicated after my own feature release (see Q3). Three defects found in prod logs and fixed.</td><td class="num">fixed same day, merged next</td><td class="k">BHAR-861</td></tr>
+<tr><td>Aug 2026</td><td>transaction</td><td>Inward remittances and refunds stranded; recovery sweep failing since 2023. Recovery APIs replaced manual DB edits.</td><td class="num">~3 days</td><td class="k">BHAR-907</td></tr>
+<tr><td>Sep–Oct 2026</td><td>leap-auth, weir</td><td>Customers forced to re-login after re-binding a device (stale cache). RCA (on BHAR-963) in 63 minutes; fix merged within a day (in UAT; production effect not yet measurable).</td><td class="num">24 h to merge</td><td class="k">BHAR-967</td></tr>
+</table>
+
+<h2>weir restart loop: before and after</h2>
+<table>
+<tr><th>Measure</th><th>Before (May 2026)</th><th>After (measured 8 Oct 2026, 91 days of data)</th></tr>
+<tr><td>Restarts</td><td>About every 75 minutes</td><td class="good">0 restarts, 0 OOM kills</td></tr>
+<tr><td>Memory</td><td>Rising until the 3 GiB limit killed the pod</td><td>Peak 241 MiB = 7.9% of the limit</td></tr>
+<tr><td>V8 heap</td><td>No heap cap</td><td>Cap 2,048 MiB; peak use 114.5 MiB (5.6%)</td></tr>
+<tr><td>Container image</td><td>701 MB (31 Aug 2026, before the dependency work)</td><td>86 MB after the dependency work (−87.7%)</td></tr>
+</table>
+
+<div class="two">
+<div class="box"><h3>Documentation authored (Confluence)</h3><ul>
+<li>Facets Migration for Niyo-Bharat, plus the agent-onboarding migration change log (Jan 2026)</li>
+<li>Bharat-weir: Resolving OOM Restarts and GC Issues, the RCA (May 2026)</li>
+<li>Bharat Services Observability Dashboard: MongoDB, MySQL and Redis slow queries spec (Jun 2026)</li>
+<li>SME OpenAPI docs split by audience: 461 paths, 496 operations (Jul 2026)</li></ul></div>
+<div class="box"><h3>Working across teams</h3><ul>
+<li><b>QA:</b> 27 Jar bugs from QA (18 frontend, 6 backend, 3 answered by me with product-rule reasoning); 24 now Ready for QA – Prod</li>
+<li><b>PM:</b> product decisions recorded in the PRD and infra tickets</li>
+<li><b>Frontend:</b> API contracts, Postman collections, 14 sequence diagrams</li>
+<li><b>DevOps:</b> 44 infrastructure requests, 28 production change records</li>
+<li><b>InfoSec:</b> 57 gate-exception requests, all approved through the InfoSec process (reducing them is a KPI in Attachment 2)</li><li><b>Engineering backlog:</b> 16 evidence-backed tech-debt tickets filed</li></ul></div>
+</div>
+
+<p class="note">Sources: git history matched on author email, Bitbucket pull requests, Jira, Confluence, and live production data from groundcover and AWS measured on 8 Oct 2026. The full evidence document, with a citation for every figure, is available on request.</p>
+</body></html>

@@ -1,1 +1,6 @@
 .DS_Store
+
+# Project deep dives hold employer-internal design detail and this repository's remote is public.
+# Remove these lines only once the repository is private.
+Behavioural/06 Project Deep Dives/
+Behavioural/Excalidraw/Deep Dives/

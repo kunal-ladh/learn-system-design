@@ -1,0 +1,29 @@
+@page { size: A4; margin: 14mm 14mm 16mm 14mm; }
+:root { --fg:#1d1f23; --mut:#5f6470; --line:#dfe1e6; --acc:#1f5fbf; --accbg:#eef3fb; --good:#1a7f37; --warn:#9a6700; }
+* { box-sizing:border-box; }
+body { margin:0; color:var(--fg); background:#fff; font:10pt/1.42 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif; }
+header { border-bottom:2px solid var(--acc); padding-bottom:8px; margin-bottom:12px; }
+header h1 { font-size:16pt; margin:0 0 2px; letter-spacing:-0.2px; }
+header .sub { color:var(--mut); font-size:9.5pt; }
+h2 { font-size:11.5pt; margin:16px 0 6px; color:var(--acc); break-after:avoid; }
+p { margin:4px 0 6px; }
+.tiles { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:6px 0 4px; }
+.tile { border:1px solid var(--line); border-radius:6px; padding:7px 9px; background:var(--accbg); }
+.tile b { display:block; font-size:15pt; line-height:1.1; color:var(--fg); }
+.tile span { font-size:8.3pt; color:var(--mut); }
+table { width:100%; border-collapse:collapse; margin:4px 0 8px; font-size:8.8pt; }
+th, td { text-align:left; vertical-align:top; border-bottom:1px solid var(--line); padding:4px 5px; }
+th { background:#f4f5f7; font-weight:600; font-size:8.5pt; }
+tr { break-inside:avoid; }
+td.num, th.num { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.k { color:var(--mut); font-size:8.2pt; }
+.bars { display:grid; grid-template-columns:repeat(13,1fr); gap:3px; align-items:end; height:62px; margin:6px 0 2px; }
+.bars div { background:var(--acc); border-radius:2px 2px 0 0; position:relative; }
+.bars div i { position:absolute; top:-12px; left:0; right:0; text-align:center; font-style:normal; font-size:7.5pt; color:var(--fg); }
+.blabels { display:grid; grid-template-columns:repeat(13,1fr); gap:3px; font-size:7.3pt; color:var(--mut); text-align:center; }
+.note { color:var(--mut); font-size:8.2pt; margin-top:8px; border-top:1px solid var(--line); padding-top:5px; }
+.two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.box { border:1px solid var(--line); border-radius:6px; padding:7px 9px; break-inside:avoid; }
+.box h3 { margin:0 0 3px; font-size:9.6pt; }
+ul { margin:3px 0 6px 16px; padding:0; } li { margin:1px 0; }
+.good { color:var(--good); font-weight:600; } .warn { color:var(--warn); font-weight:600; }

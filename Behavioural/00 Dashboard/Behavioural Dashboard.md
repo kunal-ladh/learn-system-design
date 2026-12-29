@@ -5,7 +5,7 @@ type: dashboard
 tags: [dashboard]
 cssclasses: [wide]
 created: 2026-11-20
-updated: 2026-11-20
+updated: 2026-12-07
 ---
 
 # Behavioural Dashboard
@@ -14,7 +14,7 @@ updated: 2026-11-20
 > **Which story do I verify or rehearse today? Which question is still unanswered? What is due again, and which theme is still resting on a template?** Every table is a live view over note properties (native Bases — no plugin). Update `verified`, `status`, `confidence`, `last_reviewed` and `next_review` on a note and the page follows.
 
 > [!info] Quick navigation
-> **Stories** [[Stories MOC]] · [[Story Selection Matrix]] · [[Stories by Theme Map.excalidraw|Stories by theme (canvas)]] — **Questions** [[Questions MOC]] · [[Themes MOC]] — **Method** [[Start Here]] · [[Frameworks MOC]] · [[Rehearsal Protocol]] — **Before an interview** [[Resume Walkthrough Script]] · [[Red Flags to Avoid]] · [[Questions to Ask the Interviewer]] · [[Behavioural Round Formats]] — **Vault** [[Behavioural Map.excalidraw|Vault map]] · [[Workspace Guide]] · [[Plugins to Install]]
+> **Stories** [[Stories MOC]] · [[Story Selection Matrix]] · [[Stories by Theme Map.excalidraw|Stories by theme (canvas)]] — **Questions** [[Questions MOC]] · [[Themes MOC]] — **Project deep dives** [[Project Deep Dives MOC]] — **Method** [[Start Here]] · [[Frameworks MOC]] · [[Rehearsal Protocol]] — **Before an interview** [[Resume Walkthrough Script]] · [[Red Flags to Avoid]] · [[Questions to Ask the Interviewer]] · [[Behavioural Round Formats]] — **Vault** [[Behavioural Map.excalidraw|Vault map]] · [[Workspace Guide]] · [[Plugins to Install]]
 
 **On this page:** [[#1. This week|This week]] · [[#2. Revision queue|Revision]] · [[#3. Stories|Stories]] · [[#4. Questions|Questions]] · [[#5. Themes and coverage|Themes]] · [[#6. Weekly progress|Weekly]] · [[#7. Progress overview|Progress]]
 

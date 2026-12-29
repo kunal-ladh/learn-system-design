@@ -1,0 +1,121 @@
+KEKA ANNUAL PERFORMANCE REVIEW - PASTE-READY ANSWERS
+Kunal Ladhani (F2189). Paste each block into the matching question box.
+Edit or delete everything in [square brackets] before submitting.
+
+======================================================================
+QUESTION 1. Achievements from Last Year
+Attachment: Keka-Attachment-1_Achievements-and-Evidence.pdf
+======================================================================
+
+Between October 2025 and October 2026 my role grew from delivering features on a few Bharat services to being the primary engineer for the day-to-day health and evolution of the Niyo Bharat backend fleet (Yes Bank prepaid and NSDL programmes), while also building the backend of a new product for DCB. The output was steady across the year rather than concentrated in a few months: I resolved Jira work in every month of the period, merged 1,359 commits to the default branches of 16 repositories (25 repositories touched in all; 16% more than the previous year), merged 217 pull requests, resolved 236 Jira issues as assignee (146 engineering tickets, plus 57 InfoSec gate-exception and 33 DevOps requests) and raised 171 tickets. [Optional, your call: one line on AI-assisted development, e.g. "Much of this code was written with an AI coding assistant; the design, verification and review were mine."]
+
+My most significant accomplishments, and what they did for the team and the organisation:
+
+- Zero-downtime deployments for 12 Bharat services (Jul-Sep 2026). I turned the director's zero-downtime mandate into a 12-service programme (BHAR-865, sub-tasks BHAR-866..877), implemented it on every service (graceful shutdown, readiness/liveness/startup probes, Kafka/SQS drain, rolling updates with maxUnavailable 0, topology spread, HPA, Facets settings) and closed it on 28 Sep 2026, within the compliance-audit window. Measured on 8 Oct: 0 of the last 38 production rollouts caused a caller-facing 5xx.
+- Platform migration and observability (Oct 2025 - Jul 2026). I migrated four services (agent-onboarding, the NSDL pre-onboarding API and worker, inventory-manager, the SME API and worker) onto Facets-managed EKS on Graviton in the x2-core account, with secrets moved to AWS Secrets Manager and OIDC-based pipelines, and wrote the team's migration pages on Confluence. I then moved the fleet from Datadog to Prometheus, OpenTelemetry and groundcover and built groundcover dashboards for all Bharat services (BHAR-738, BHAR-785, BHAR-811). From May onward I diagnosed most production issues from that data.
+- DCB Savings Jar backend (Jun-Oct 2026). I owned the backend of a new goal-based savings product built on bank liens, from PRD review to UAT (details in Q2). It supports the CASA-retention goal in the PRD (Rs 100 Cr under lien within six months of launch). Release is scheduled for 20 Oct 2026.
+- Production ownership. I investigated and resolved or mitigated 26 production issues, with written RCAs for the larger ones, including a P0 on the SME corporate portal with the fix merged in under 6 hours (BHAR-649) and an NSDL Lambda that had silently stayed on an old build for 8.5 months, restored in 28 hours (BHAR-713).
+
+A project with substantial impact, and why it worked: the zero-downtime programme. It succeeded because I started from a written gap analysis against the Confluence standard instead of patching services one by one, split it into one ticket per service so progress was visible, and verified every change in the rendered pod specs rather than in configuration. That verification caught real traps: Facets silently drops camelCase settings on our deployment flavour and fixes probe failureThreshold at 10, so a "15-second" probe was really 50 seconds. I wrote these findings into the documentation of each affected repository and, separately, posted a measured correction to the org standard's Kafka shutdown guidance, so the next engineer does not repeat them.
+
+Alignment with my development goals: in 2023-24 my goals were feature delivery as a contributor (Utkarsh modules and Bharat services) and ad-hoc production support. This year I set out to work at system level: make design decisions (the Jar money model, the drain lifecycle, the observability stack), run fleet-wide standards, operate from evidence, and coordinate on bank integrations and directly with QA, DevOps and InfoSec. These are the expectations in Niyo's SDE2 KPIs, and I worked at that level in every quarter: Facets migration (Q4 2025), inventory-manager auth rewrite and domain change (Q1 2026), observability migration, weir OOM fix and Jar design (Q2 2026), zero-downtime rollout, Jar money core and data-residency work (Q3 2026).
+
+
+======================================================================
+QUESTION 2. High-Impact Items you are proud of?
+Attachment: Keka-Attachment-1_Achievements-and-Evidence.pdf
+======================================================================
+
+1. DCB Savings Jar backend - the contribution I am proudest of (backend owner).
+It was my first time owning a regulated money-movement product from PRD to UAT. I self-assigned the backend task on 17 Jun 2026, designed the Mongo schema and APIs from the PRD, broke the work into five sub-tasks (all Done by 8 Jul) and built it across four repositories: a ~7,400-line NestJS module backed by ~9,800 lines of tests, 14 BFF routes, lien-API extensions in dcb-connector, and the SQS and EventBridge infrastructure specifications that DevOps executed (NDT-622, NDT-698).
+The hard part was correctness on a money path. DCB's answers changed the lien model twice (one lien per jar, then one per customer, then back to one per jar), so I rebuilt the money-operation core on an optimistic-concurrency executor shared by the API, replays and retries, with idempotency keys and bank-first ordering, designed so that a retry cannot move money twice.
+I was the backend point of contact across the cross-functional loop: API contracts, Postman collections and 14 sequence diagrams for the frontend engineer, product decisions with the PM (the 30-day cleanup cron removed, the Rs 500 minimum balance, part-paid instalment rules), answers to QA (27 bugs filed, 18 of them frontend; I answered the three assigned to me the next day; 24 are now Ready for QA - Prod), and clarifications on DCB's lien behaviour [add the bank contacts and key meetings].
+Outcome: the backend task has been Ready for QA - Prod since 11 Aug; in UAT the reminder and missed-instalment jobs ran 16 of 16 and 15 of 15 days with zero errors, and the read APIs respond at a p95 of 25-58 ms. The story is in product/design review for the 20 Oct release.
+
+2. Ending the weir restart loop (the initiative with the clearest measured outcome).
+weir, the customer-app gateway, restarted every ~75 minutes. I found five separate root causes (an HTTP client created per request, two context libraries leaking memory, no V8 heap cap, un-awaited Redis callbacks, an aggressive heap-snapshot threshold), fixed them in May 2026 (BHAR-783, PR #223) and published the RCA on Confluence. Outcome measured on 8 Oct: 0 restarts and 0 OOM kills across the entire 91 days of retained data, peak memory at 7.9% of the limit, and one pod that ran 66 days without a restart, starting three days after the RCA was published. Later dependency work cut the weir image from 701 MB to 86 MB. I am proud of it because it was fixed at its causes, not by raising the 3 GiB memory limit, and the result is measured rather than assumed.
+
+3. Production issues with direct customer or money impact.
+   - BHAR-822: a customer could not move a remaining balance because a decommissioned bank host returned 504; fix merged 37 minutes after the ticket was raised.
+   - BHAR-907: inward remittances stuck IN_PROGRESS and refunds stranded; the recovery sweep had been failing silently since 2023. I added recovery and status APIs that replaced manual database edits, and fixed the retry ladder so a failing record stops instead of retrying forever.
+   - BHAR-967 (RCA on BHAR-963): customers forced to log in again every few minutes after re-binding a device; RCA posted 63 minutes after the report and a fix merged within a day (in UAT; production effect not yet measurable).
+
+4. Security and compliance problems, most found by reading production logs.
+I found and fixed issues that had not been ticketed: an authentication weakness in weir, the customer-app gateway; credential headers logged in plain text (9,283 lines an hour in a 12 Aug production sample; today 0 unmasked values in 1.1 million lines a week); service secrets logged at INFO in transaction. I also found that a Singapore bucket used for customer KYC assets was still receiving writes and filed it for a data-residency review (BHAR-962), and fixed Yes Bank's prepaid audit points in production the same day the tickets were raised (BHAR-942, BHAR-944).
+
+How this influenced the team and organisation: the Facets migration guides on Confluence are the team's reference for cluster names and hostnames; the groundcover dashboards cover every Bharat service and are open to the whole team for production investigations; the 16 evidence-backed tech-debt tickets I filed give the team a measured backlog instead of anecdotes; and I adapted an AI-assisted pull-request review and raise workflow for our Java and TypeScript repositories and shared it with the team.
+
+
+======================================================================
+QUESTION 3. What were the misses that you can do better in coming year?
+Attachment: Keka-Attachment-2_Focus-Areas-and-6-Month-KPIs.pdf
+======================================================================
+
+1. Savings Jar is not in production yet, and I accepted an early date without first confirming the bank's lien behaviour. The first target (30 Jun) was under two weeks after a from-scratch start, and the release moved four times during backend development, partly because DCB's answers on lien handling changed the design twice.
+Lesson: confirm external-partner behaviour (bank APIs, error codes) before committing to a date, and plan in releasable slices.
+Plan: for every external integration, a contract-confirmation step with the partner before estimation, and estimates with an explicit buffer for partner-driven change.
+
+2. Too much work in progress, and work finished on branches that did not reach production.
+At review time 39 pull requests I authored were open. Examples: the Jar PR (149 commits, opened in July) is too large to review in one pass and is still open; the auth-service correlation-id fix (BHAR-910) passed a UAT soak in September but is not merged; the bharat-vas dead-code removal and the shared-client log-masking change are open.
+Lesson: value is delivered when it is merged and deployed, not when it is coded.
+Plan: no more than 10 open PRs at a time, smaller PRs, active follow-up with reviewers, and closing or declining stale PRs every week.
+
+3. I fixed incidents but did not turn them into alerts.
+No new alert or monitor came out of this year's incidents (the BHAR-963/967 RCA recommended a device-binding error alert; there is still no database-latency monitor). Several problems were detected weeks or years late: a notification worker dead since 2023, push notifications that never delivered (BHAR-929), and a UCS balance endpoint that failed for 44 days.
+Plan: every RCA closes only when a monitor exists, plus SLO alerts on all production services.
+
+4. One of my releases caused production defects, another needed a same-day follow-up fix, and tests often came after the code. The reversal-SMS release showed three defects in production the day after launch (fixed the same day), and my weir Datadog-removal change needed a same-day follow-up fix to the proxy middleware. The pipelines I maintain, like most Bharat repositories, do not run tests in CI, and I back-filled tests for 10 already-shipped tickets in September (7 of them my own changes) instead of writing them with the change. I also needed 57 InfoSec gate-exception requests (25 for urgent production fixes, 16 for scanner false positives or design exceptions, 16 for migrations or repositories under maintenance), all approved through the InfoSec process; the miss is that recurring findings were not fixed at source.
+Plan: tests in the same PR as the change, test execution and coverage reporting switched on in CI, and repositories kept green so exceptions become rare.
+
+5. I reviewed far less than I wrote, and my knowledge sharing was written rather than in sessions.
+I relied heavily on reviews from my lead, but reviewed few of my colleagues' pull requests and ran no formal KT sessions this year; the migration guides, the RCA and the repository docs were my main form of sharing [edit if you did reviews, KT or interviews, and then also edit attachment 2]. For an SDE2 role this is the most important gap to close.
+Plan: regular reviews of teammates' PRs and three KT sessions in the next six months (see Q4 and Q5).
+
+6. The platform migration is unfinished.
+Six services (customer-service, weir, bharat-vas, transaction, ledger, UCS) still run on the legacy cluster, whose Kubernetes version leaves standard support on 2 Dec 2026, and about 136 of my commits, mostly maintenance and clean-up work, went in under a generic placeholder key (BHAR-200) instead of their own tickets, which hurts traceability.
+Plan: a migration plan for the remaining six services and a real ticket for every change.
+
+A common factor behind items 2-4: I ran production support, the fleet programmes and the Jar build in parallel, and prioritised shipping fixes over closing the loop (merging, tests, alerts).
+[confirm or edit in your own words]
+
+
+======================================================================
+QUESTION 4. Focus Areas for the Coming Year
+Attachment: Keka-Attachment-2_Focus-Areas-and-6-Month-KPIs.pdf
+======================================================================
+
+Key priorities:
+1. Ship and stabilise Savings Jar in production: own the launch, the post-launch metrics and money-movement correctness (bank and ledger divergence alerts, replay and retry safety), then design Phase 2 (auto-debit) with the PM.
+2. Finish the Bharat platform migration: move the remaining six services to Facets, right-size CPU and memory requests against measured usage (weir uses 10.6% of its CPU request, ledger 2.3%, while four Facets services use more memory than they request), remove Datadog leftovers and replace the Bharat Lambdas on end-of-life runtimes.
+3. From dashboards to alerts: SLOs and alerts for 5xx rate, restarts and OOM, database latency and auth errors on every production Bharat service, so issues are found in minutes, not weeks.
+4. Close the open security and compliance items: Singapore KYC writes (BHAR-962) and the UAT bucket move (BHAR-934), OTP binding (BHAR-933), PII masking in shared clients (utils PR #226), and completing the credential-hygiene follow-ups with InfoSec.
+5. Engineering quality: tests run in CI with coverage, starting with the 12 zero-downtime services, at least 70% coverage on new code, smaller PRs and a work-in-progress limit.
+6. Growing into SDE2: review teammates' pull requests every week, run KT sessions (Facets and zero-downtime runbook, groundcover debugging, the Jar money model), mentor newer engineers, and write a reviewed design document before building any change larger than one sprint.
+
+How I will approach new challenges: measure in production before and after every change, agree the design and external contracts before writing code, and deliver in small releasable increments.
+
+Skills I intend to build: design of distributed money flows (idempotency, reconciliation, sagas), Spring Boot 4 and Java 25 virtual threads for the Java fleet, Kubernetes reliability engineering (SLOs, capacity planning), and clear written communication with banks and other external partners.
+
+
+======================================================================
+QUESTION 5. Any clear measurable KPI's for next 6 months if there.
+Attachment: Keka-Attachment-2_Focus-Areas-and-6-Month-KPIs.pdf
+======================================================================
+
+Window: 9 Oct 2026 - 31 Mar 2027. Baselines measured on 8 Oct 2026 (Jira, Bitbucket, groundcover, AWS). Format: KPI - baseline -> target - deadline. Targets that depend on others: 1 (product/design sign-off, review of the Jar PRs, release train), 2 and 10 (DevOps capacity), 4d (DevOps S3 access logging and the owners of the upload path and the replica), 5 (sprint priorities agreed with my manager), 7 (team agreement to run tests in CI).
+
+1. Savings Jar in production - built and UAT-tested; story in product/design review; Jar PRs #681, #755, #316 and #555 open without a human review yet; release train 3.93.0 on 20 Oct -> PRs merged and live in the 20 Oct train or, at the latest, the following train [confirm the date]; then 0 P0/P1 money-movement defects in its first 90 days and no bank/ledger divergence left unresolved for more than 24 hours.
+2. Bharat services on Facets - 9 of 14 deployments in the Bharat namespaces; 6 services still on the legacy cluster (customer-service, weir, bharat-vas, plus transaction, ledger and UCS in prod-platform) -> migration plan agreed with DevOps by 31 Oct 2026, at least 3 services moved by 31 Dec 2026, all 6 moved by 31 Mar 2027.
+3. Alerting coverage - 2 Bharat monitors exist (fleet 5xx, SME heap), none created from an incident; no database-latency monitor -> restart/OOM and database p99 alerts on all 23 production Bharat workloads where they apply, 5xx (health-probe paths excluded) and auth-error alerts on the HTTP services, by 31 Dec 2026; 100% of RCAs closed with a monitor.
+4. Error noise and data issues (by 31 Jan 2027):
+   - agent-onboarding ERROR lines: 49,873 a week -> under 1,000 a week (BHAR-971)
+   - auth-service log lines without a correlation id: 65.6% -> under 5% (BHAR-910; target confirmed two weeks after the merge)
+   - sme-api readiness 503s: 3,522 in 30 days -> under 100 in 30 days
+   - new objects landing in the Singapore customer bucket: ~300-630 a day (writer not yet identified) -> 0 (BHAR-962)
+5. Tech debt - 16 evidence-backed tech-debt tickets, 0 Done -> at least 10 Done by 31 Mar 2027.
+6. Work in progress - 39 open PRs authored -> no more than 10 open at any time and none older than 30 days (excluding PRs blocked on a bank), from 31 Dec 2026.
+7. Test discipline - most Bharat repositories build with tests skipped (a team convention) and some existing suites fail; coverage is not measured -> tests and coverage reporting in CI for the 12 zero-downtime services by 31 Mar 2027, with at least 70% coverage on new code.
+8. Security gates - 57 InfoSec exception requests in the past year (34 of them in the Nov-Dec 2025 migration wave) -> no more than 10 in the next six months, including the KPI 2 migration builds, by keeping repositories gate-green and agreeing standing suppressions for known false positives.
+9. Incident response (SDE2 rubric) - Jira has no P0/P1 field (all 19 bugs this year are Medium); BHAR-649, the one issue called a P0, had its fix merged 5h48m after the ticket -> a severity recorded on every production issue, P0 fixed in production within 4 hours and P1 within 1 day.
+10. Right-sizing - legacy services request far more CPU than they use (weir 500m requested vs 53m p95; ledger 200m vs 4.7m), while four Facets services exceed their memory request -> every Bharat workload's requests set between 1.5x and 2x of its p95 usage (so p95 stays below the HPA targets of 70% CPU and 80% memory), limits above 30-day peaks and no new OOM kills, by 31 Dec 2026.
+11. Collaboration and mentoring - reviews of others' PRs not tracked; no formal KT sessions recorded -> a review on every teammate PR in the Bharat repositories and at least 2 teammate PR reviews a week across Bharat, DCB and shared repositories, 3 KT sessions by 31 Mar 2027, and a reviewed design document for every change larger than one sprint.
