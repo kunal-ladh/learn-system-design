@@ -1,0 +1,170 @@
+%-------------------------
+% Resume in LaTeX
+% Based on "Jake's Resume" by Jake Gutierrez (MIT License)
+% https://github.com/jakegut/resume
+%-------------------------
+
+\documentclass[letterpaper,10pt]{article}
+
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+\input{glyphtounicode}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Margins: tighter than the stock template so the content fits one page
+\addtolength{\oddsidemargin}{-0.6in}
+\addtolength{\evensidemargin}{-0.6in}
+\addtolength{\textwidth}{1.2in}
+\addtolength{\topmargin}{-0.75in}
+\addtolength{\textheight}{1.5in}
+
+\urlstyle{same}
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+% Section formatting
+\titleformat{\section}{
+  \vspace{-6pt}\scshape\raggedright\large
+}{}{0em}{}[\color{black}\titlerule \vspace{-6pt}]
+
+% Machine-readable PDF text, so an ATS reads it correctly
+\pdfgentounicode=1
+
+%-------------------------
+% Custom commands
+\newcommand{\resumeItem}[1]{
+  \item\small{
+    {#1 \vspace{-2pt}}
+  }
+}
+
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-2pt}\item
+    \begin{tabular*}{0.97\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & #2 \\
+      \textit{\small#3} & \textit{\small #4} \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeProjectHeading}[2]{
+    \item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      \small#1 & #2 \\
+    \end{tabular*}\vspace{-4pt}
+}
+
+\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
+
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.15in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}[itemsep=0pt]}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-2pt}}
+
+%-------------------------------------------
+\begin{document}
+
+%----------HEADING----------
+\begin{center}
+    \textbf{\Huge \scshape Kunal Ladhani} \\ \vspace{1pt}
+    \small +91-9131815568 $|$ \href{mailto:k.ladhani4@gmail.com}{k.ladhani4@gmail.com} $|$ Bengaluru, India $|$
+    \href{https://linkedin.com/in/kunal-ladhani}{linkedin.com/in/kunal-ladhani} $|$
+    \href{https://kunal-ladhani.github.io}{kunal-ladhani.github.io}
+\end{center}
+
+%----------SUMMARY----------
+\section{Professional Summary}
+\small{
+Backend engineer (SDE 2) with 4+ years building event-driven banking and payments microservices in Java (Spring Boot)
+and Node.js on AWS and Kubernetes. Primary engineer for 12+ production services (1M+ requests a day); designed and
+built a lien-backed savings feature, now enabled in production. Strong in system design, safe deployments and
+incident response.
+}
+
+%----------SKILLS----------
+\section{Technical Skills}
+ \begin{itemize}[leftmargin=0.15in, label={}]
+    \small{\item{
+     \textbf{Languages}{: Java, TypeScript, JavaScript, SQL} \\
+     \textbf{Backend}{: Spring Boot, Node.js (NestJS, Express), REST APIs, Microservices, Distributed Systems, System Design, Kafka} \\
+     \textbf{Databases}{: MongoDB, MySQL, Redis (incl. Streams), Hibernate} \\
+     \textbf{Cloud \& DevOps}{: AWS (EKS, S3, Lambda, SQS, EventBridge, Secrets Manager), Kubernetes, Docker, CI/CD (Bitbucket)} \\
+     \textbf{Observability \& Testing}{: Prometheus, OpenTelemetry, Grafana, Datadog, JUnit, Mockito, Jest, SonarQube} \\
+     \textbf{AI \& Tools}{: Claude Code (AI-assisted development), Swagger/OpenAPI, Git, Postman}
+    }}
+ \end{itemize}
+
+%----------EXPERIENCE----------
+\section{Work Experience}
+  \resumeSubHeadingListStart
+
+    \resumeSubheading
+      {Niyo (Fintech)}{Bengaluru, India}
+      {Software Development Engineer 2 (promoted from SDE 1)}{Dec 2022 -- Present}
+      \resumeItemListStart
+        \resumeItem{Designed and built the backend of \textbf{Savings Jar}, a goal-based savings feature on bank liens (14 APIs, MongoDB, 890+ automated tests), ensuring \textbf{retries and replays cannot apply twice} through an idempotent, optimistic-concurrency money core; enabled in production behind an app-version gate.}
+        \resumeItem{Extended a live customer-onboarding service to a multi-bank data model with an expand, backfill, contract rollout, migrating \textbf{1.79M production records with no maintenance window}.}
+        \resumeItem{Building a Java 25 / Spring Boot 4 onboarding service for a \textbf{bank-as-system-of-record} programme (in development) with idempotency keys and field-level KMS encryption, recovering safely from unknown bank outcomes.}
+        \resumeItem{Built a manual fund-transfer settlement path (batched exports with an atomic claim per transfer, conditional-write result uploads, audit records), enabling Finance to settle payouts within \textbf{8 days} of a partner bank's transfer API outage.}
+        \resumeItem{Standardized graceful rollouts across \textbf{12 Kubernetes services} (graceful shutdown, health probes, message-consumer drain, autoscaling), achieving \textbf{0 caller-facing 5xx overlaps across the 38 production rollouts measured}.}
+        \resumeItem{Resolved a restart loop in a Node.js API gateway by fixing 5 root causes, taking it \textbf{from a restart every \textasciitilde75 minutes to 91 days with 0 restarts}; diagnosed 26 production issues in 12 months, including a P0 fix merged in under 6 hours.}
+        \resumeItem{Migrated 4 services to EKS on Graviton (ARM64) with OIDC-based CI/CD and Secrets Manager, and moved the fleet's observability \textbf{from Datadog to Prometheus and OpenTelemetry}, delivering dashboards for every service.}
+        \resumeItem{Upgraded \textbf{8 services to Spring Boot 4 and Java 25} and, earlier, 4 services to Java 17 and Spring Boot 3; migrated UAT Kafka from Confluent to a self-hosted cluster across 10 services.}
+        \resumeItem{Analyzed production logs to find and fix authentication and log-hygiene defects, and cleared vulnerability (CVE) gates across \textasciitilde20 repositories.}
+        \resumeItem{Co-developed the \textbf{NSDL Agent Onboarding service}, cutting agent onboarding \textbf{from 7 days to 15 minutes} and growing new customers \textbf{from 1,500 to 4,200+ a month} (30\% more card issuance, Rs. 12L+ MRR).}
+        \resumeItem{Built the \textbf{BFF, customer and transaction microservices} in NestJS for Niyo X2's Utkarsh Bank integration, delivering account opening, Aadhaar KYC, fund transfers and statement generation.}
+        \resumeItem{Engineered a fraud-detection \textbf{Risk Engine} (Sign3 APIs, internal blacklists) with \textbf{96\% unit test coverage}, now live across all Niyo products; led a Hypertest proof of concept, cutting manual QA and developer effort by 40\%.}
+        \resumeItem{Adapted \textbf{AI-assisted code review and pull-request workflows} (Claude Code) for the team's Java/TypeScript codebase.}
+      \resumeItemListEnd
+
+    \resumeSubheading
+      {Vinculum Solutions Pvt. Ltd.}{Noida, India}
+      {Software Development Engineer}{Aug 2021 -- Feb 2022}
+      \resumeItemListStart
+        \resumeItem{Optimized 15+ SQL queries and fixed backend bugs on Vin-eRetail (Java 8, Struts2, MySQL), improving app performance for a WMS SaaS used by \textbf{2,000+ warehouses}.}
+      \resumeItemListEnd
+
+  \resumeSubHeadingListEnd
+
+%----------PROJECTS----------
+\section{Select Projects}
+    \resumeSubHeadingListStart
+      \resumeProjectHeading
+          {\textbf{ParserEngine} (\href{https://github.com/Kunal-Ladhani/parser-engine}{github.com/Kunal-Ladhani/parser-engine}) $|$ \emph{Java, Spring Boot, Hibernate, MySQL, Docker, React/TS}}{}
+          \resumeItemListStart
+            \resumeItem{Built and delivered to a client a secure \textbf{full-stack property management platform} (file processing, status tracking, searchable dashboards) on AWS EC2 behind an NGINX proxy with HTTPS/TLS, MySQL and S3-backed file storage.}
+          \resumeItemListEnd
+    \resumeSubHeadingListEnd
+
+%----------EDUCATION----------
+\section{Education}
+  \resumeSubHeadingListStart
+    \resumeSubheading
+      {Birla Institute of Technology and Science, Pilani, K K Birla Goa Campus}{Goa, India}
+      {Bachelor of Engineering (Honors) in Electronics and Instrumentation}{Jul 2017 -- Jun 2021}
+  \resumeSubHeadingListEnd
+
+%----------ACHIEVEMENTS----------
+\section{Achievements}
+ \begin{itemize}[leftmargin=0.15in, label={}]
+    \small{\item{
+     \textbullet\ Placed \textbf{3rd at Niyothon24} with a CLI that scaffolds new Java and TypeScript services to org-wide standard practices. \\
+     \textbullet\ Earned the \textbf{Institute Merit Scholarship}: 25\% tuition waiver for maintaining a top 10 percentile CGPA each semester.
+    }}
+ \end{itemize}
+
+\end{document}
